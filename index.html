@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f6f2">
+  <title>able – nachhaltiges Wien</title>
+  <!-- Schriften über Bunny Fonts (DSGVO-freundliche Google-Fonts-Alternative) -->
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link rel="stylesheet" href="https://fonts.bunny.net/css?family=open-sans:800|inter:400,500,600,700|caveat-brush:400&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Startanimation: "able" + wechselnde Vorsilben -->
+  <div id="splash" class="splash" aria-hidden="true">
+    <div class="splash-word"><span id="splash-prefix" class="splash-prefix"></span><span class="splash-able">able.</span></div>
+    <div class="splash-sub">nachhaltig in Wien</div>
+  </div>
+
+  <header class="topbar">
+    <h1 class="logo">able.</h1>
+    <span id="today-label" class="today-label"></span>
+  </header>
+
+  <main>
+    <!-- ============ 1. KARTE ============ -->
+    <section id="tab-karte" class="tab active" aria-label="Karte">
+      <div class="map-tools">
+        <div class="search-wrap">
+          <input id="search" type="search" placeholder="Orte, Events oder Adressen suchen …" autocomplete="off">
+          <ul id="search-results" class="search-results" hidden></ul>
+        </div>
+        <button id="filter-btn" class="filter-btn" aria-expanded="false" aria-label="Alle Filter">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+          <span id="filter-badge" class="badge" hidden></span>
+        </button>
+      </div>
+      <div id="chips" class="chips" role="group" aria-label="Kategorien"></div>
+      <div id="map"></div>
+      <div id="map-status" class="map-status">Lade Orte aus OpenStreetMap …</div>
+
+      <aside id="filter-panel" class="filter-panel" hidden>
+        <div class="sheet-handle"></div>
+        <div class="filter-head">
+          <strong>Filter</strong>
+          <span>
+            <button data-filter-all>Alle</button>
+            <button data-filter-none>Keine</button>
+          </span>
+        </div>
+        <ul id="filter-list" class="filter-list"></ul>
+        <label class="filter-extra">
+          <input type="checkbox" id="show-events" checked>
+          Events der nächsten 7 Tage auf der Karte zeigen
+        </label>
+      </aside>
+    </section>
+
+    <!-- ============ 2. KALENDER ============ -->
+    <section id="tab-kalender" class="tab" aria-label="Kalender">
+      <div class="today-box">
+        <div class="today-date" id="today-big"></div>
+        <h2>heute in Wien</h2>
+        <ul id="today-events" class="event-list"></ul>
+      </div>
+
+      <div class="segmented cal-switch" role="tablist">
+        <button class="seg active" data-calview="kalender">Kalender</button>
+        <button class="seg" data-calview="favoriten">♥ Favoriten <span id="fav-count" class="seg-count"></span></button>
+      </div>
+
+      <div id="calview-favoriten" hidden>
+        <ul id="fav-events" class="event-list"></ul>
+      </div>
+
+      <div id="calview-kalender">
+
+      <!-- Liste aller Events mit Filter (Zeitraum + #Stichwörter) -->
+      <div class="list-box">
+        <div class="list-head">
+          <div>
+            <h2 id="list-title">Alle Events</h2>
+            <p id="range-count" class="range-count"></p>
+          </div>
+          <button id="list-filter-btn" class="list-filter-btn" aria-expanded="false" aria-controls="list-filter-panel" aria-label="Filter">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+            <span>Filter</span>
+            <span id="list-filter-badge" class="badge" hidden></span>
+          </button>
+        </div>
+
+        <div id="list-filter-panel" class="list-filter-panel" hidden>
+          <div class="lf-section">
+            <div class="lf-label">Zeitraum</div>
+            <div id="range-pills" class="range-pills" role="group" aria-label="Zeitraum">
+              <button class="range-pill on" data-range="all">Alle</button>
+              <button class="range-pill" data-range="tomorrow">Morgen</button>
+              <button class="range-pill" data-range="week">Diese Woche</button>
+              <button class="range-pill" data-range="month">Dieses Monat</button>
+              <button class="range-pill" data-range="custom">Zeitraum</button>
+            </div>
+            <div id="range-custom" class="rp" hidden>
+              <input type="hidden" id="range-from"><input type="hidden" id="range-to">
+              <div class="rp-head">
+                <button id="rp-prev" aria-label="Voriger Monat">‹</button>
+                <strong id="rp-title"></strong>
+                <button id="rp-next" aria-label="Nächster Monat">›</button>
+              </div>
+              <div class="rp-grid rp-weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+              <div id="rp-grid" class="rp-grid"></div>
+              <p id="rp-hint" class="rp-hint"></p>
+            </div>
+          </div>
+          <div class="lf-section">
+            <div class="lf-label"># Stichwörter <button id="tag-reset" class="link-btn" hidden>zurücksetzen</button></div>
+            <div id="tag-chips" class="tag-chips wrap"></div>
+          </div>
+        </div>
+
+        <div id="active-filters" class="active-filters"></div>
+        <ul id="day-events" class="event-list"></ul>
+      </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. TEILEN ============ -->
+    <section id="tab-teilen" class="tab" aria-label="Teilen">
+      <div class="share-intro">
+        <h2>Teilen statt kaufen</h2>
+        <p>Verschenke, verleihe oder tausche Dinge mit Menschen in deinem Grätzl – oder melde einen Ort bzw. ein Event, das noch fehlt.</p>
+      </div>
+
+      <div class="segmented" role="tablist">
+        <button class="seg active" data-seg="board">Tauschbörse</button>
+        <button class="seg" data-seg="new">Inserat erstellen</button>
+        <button class="seg" data-seg="suggest">Ort / Event melden</button>
+      </div>
+
+      <div id="seg-board" class="seg-panel">
+        <div class="board-filter">
+          <select id="board-type">
+            <option value="">Alle Arten</option>
+            <option value="verschenken">Verschenken</option>
+            <option value="verleihen">Verleihen</option>
+            <option value="tauschen">Tauschen</option>
+            <option value="suchen">Suche</option>
+          </select>
+          <select id="board-district"><option value="">Alle Bezirke</option></select>
+        </div>
+        <ul id="board-list" class="board-list"></ul>
+      </div>
+
+      <form id="seg-new" class="seg-panel form" hidden>
+        <label>Art
+          <select name="type" required>
+            <option value="verschenken">Verschenken</option>
+            <option value="verleihen">Verleihen</option>
+            <option value="tauschen">Tauschen</option>
+            <option value="suchen">Suche</option>
+          </select>
+        </label>
+        <label>Titel <input name="title" required maxlength="80" placeholder="z. B. Bohrmaschine zum Ausborgen"></label>
+        <label>Beschreibung <textarea name="text" rows="3" maxlength="500"></textarea></label>
+        <label>Kategorie <select name="category" data-category-select></select></label>
+        <label>Bezirk <select name="district" data-district-select required></select></label>
+        <label>Kontakt-Hinweis <input name="contact" maxlength="80" placeholder="z. B. Nachricht über die App"></label>
+        <button type="submit" class="primary">Inserat veröffentlichen</button>
+        <p class="hint">Prototyp: Inserate werden nur in diesem Browser gespeichert.</p>
+      </form>
+
+      <form id="seg-suggest" class="seg-panel form" hidden>
+        <label>Was möchtest du melden?
+          <select name="kind"><option value="ort">Ort / Organisation</option><option value="event">Event</option></select>
+        </label>
+        <label>Name <input name="name" required maxlength="100"></label>
+        <label>Kategorie <select name="category" data-category-select></select></label>
+        <label>Adresse <input name="address" required placeholder="Straße Hausnummer, PLZ Wien"></label>
+        <label data-event-only hidden>Datum <input name="date" type="date"></label>
+        <label data-event-only hidden>Uhrzeit <input name="time" type="time"></label>
+        <label>Website <input name="url" type="url" placeholder="https://"></label>
+        <label>Beschreibung <textarea name="text" rows="3" maxlength="500"></textarea></label>
+        <button type="submit" class="primary">Vorschlag senden</button>
+        <p class="hint">Prototyp: Vorschläge werden lokal gesammelt und können als JSON exportiert werden.</p>
+        <button type="button" id="export-suggestions" class="link-btn">Vorschläge exportieren (<span id="suggest-count">0</span>)</button>
+      </form>
+
+      <button id="share-app" class="share-app">able. mit Freund:innen teilen →</button>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tabbtn active" data-tab="karte">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>Karte</button>
+    <button class="tabbtn" data-tab="kalender">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalender</button>
+    <button class="tabbtn" data-tab="teilen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M21 7H9a5 5 0 0 0-5 5"/><path d="M7 21l-4-4 4-4"/><path d="M3 17h12a5 5 0 0 0 5-5"/></svg>Teilen</button>
+  </nav>
+
+  <!-- ============ Event-Detailansicht ============ -->
+  <article id="event-detail" class="detail" hidden aria-modal="true" role="dialog" aria-labelledby="detail-title">
+    <div class="detail-bar">
+      <button id="detail-back" class="round-btn" aria-label="Zurück">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <span class="detail-bar-actions">
+        <button id="detail-share" class="round-btn" aria-label="Teilen">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+        </button>
+        <button id="detail-fav" class="round-btn heart-btn" aria-label="Zu Favoriten hinzufügen" aria-pressed="false"></button>
+      </span>
+    </div>
+    <div class="detail-body">
+      <div id="detail-cat" class="detail-cat"></div>
+      <h1 id="detail-title"></h1>
+      <h3 id="detail-time" class="detail-line"></h3>
+      <h3 class="detail-line"><a id="detail-address" target="_blank" rel="noopener"></a></h3>
+      <div id="detail-tags" class="detail-tags"></div>
+      <div id="detail-desc" class="detail-desc"></div>
+      <div class="addcal">
+        <button id="addcal-btn" class="addcal-toggle" aria-expanded="false" aria-controls="addcal-options">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>
+          Zum Kalender hinzufügen
+        </button>
+        <div id="addcal-options" class="addcal-options" hidden>
+          <button data-addcal="google"><span class="addcal-dot" style="background:#4285f4"></span>Google Kalender</button>
+          <button data-addcal="apple"><span class="addcal-dot" style="background:#1d1d1b"></span>Apple Kalender (iPhone, Mac)</button>
+          <button data-addcal="samsung"><span class="addcal-dot" style="background:#1428a0"></span>Samsung Kalender</button>
+          <button data-addcal="ics"><span class="addcal-dot" style="background:#74726b"></span>Outlook &amp; andere (.ics-Datei)</button>
+        </div>
+      </div>
+      <a id="detail-register" class="primary register-btn" target="_blank" rel="noopener" hidden>Zur Anmeldung →</a>
+      <button id="detail-map" class="secondary-btn">Auf der Karte zeigen</button>
+      <section class="detail-contact">
+        <h2>Kontakt</h2>
+        <div id="detail-contact"></div>
+      </section>
+      <p id="detail-source" class="detail-source"></p>
+    </div>
+  </article>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="js/categories.js"></script>
+  <script src="data/orte.js"></script>
+  <script src="data/vereine.js"></script>
+  <script src="data/restaurants.js"></script>
+  <script src="data/stadt-wien.js"></script>
+  <script src="data/events.js"></script>
+  <script src="data/osm-snapshot.js" onerror="void 0"></script>
+  <script src="js/osm.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

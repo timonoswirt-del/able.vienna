@@ -7,7 +7,7 @@
     'https://overpass.kumi.systems/api/interpreter',
     'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   ];
-  const CACHE_KEY = 'able.osm.v5'; // erhöhen, wenn sich toPlace() ändert
+  const CACHE_KEY = 'able.osm.v6'; // erhöhen, wenn sich toPlace() ändert
   const CACHE_MS = 24 * 60 * 60 * 1000;
   const TIMEOUT_MS = 45000;
 
@@ -75,16 +75,17 @@ out center tags;`;
     if (is(t.amenity, 'restaurant', 'cafe', 'fast_food', 'ice_cream', 'bar', 'pub', 'biergarten', 'food_court')) return null;
     const name = (t.name || '').toLowerCase();
     if (t.amenity === 'vending_machine' && /bicycle_tube/.test(t.vending || '')) return 'fahrrad';
-    if (t.amenity === 'vending_machine') return 'automaten';
+    if (t.amenity === 'vending_machine') return null; // Automaten: keine eigene Kategorie mehr
     if (t.amenity === 'marketplace') return 'einkaufen';
     if (t.shop === 'bicycle' || t.amenity === 'bicycle_repair_station') return 'fahrrad';
     if (name.includes('upcycl')) return 'upcycling';
     if (t.repair_cafe === 'yes' || t.craft || is(t.shop, 'repair', 'computer_repair', 'mobile_phone_repair')) return 'reparaturen';
-    if (t.amenity === 'toy_library' || t.shop === 'baby_goods' || t.shop === 'toys') return 'kinder';
-    if (is(t.shop, 'clothes', 'shoes', 'fashion') ) return 'mode';
     if (is(t.shop, 'second_hand', 'charity') || t.second_hand === 'only') return 'secondhand';
-    if (is(t.shop, 'cosmetics', 'beauty', 'perfumery')) return 'koerperpflege';
-    if (is(t.shop, 'chemist', 'household', 'houseware', 'cleaning')) return 'reinigung';
+    if (t.amenity === 'toy_library' || is(t.shop, 'baby_goods', 'toys')) return null; // Kinder: keine eigene Kategorie mehr
+    if (is(t.shop, 'clothes', 'shoes', 'fashion')) return 'fairtrade'; // faire Mode gehört zu Fair Trade
+    // Körperpflege/Reinigungsmittel: keine eigene Kategorie mehr; Unverpackt-Drogerien bleiben unter Einkaufen
+    if (is(t.shop, 'cosmetics', 'beauty', 'perfumery', 'chemist', 'household', 'houseware', 'cleaning')
+        && !yes(t.zero_waste) && !yes(t.bulk_purchase)) return null;
     if (t.shop === 'garden_centre' || t.leisure === 'garden') return 'haushalt';
     if (t.office) return 'beratung';
     if (yes(t.fair_trade) && !is(t.shop, 'supermarket', 'convenience', 'organic')) return 'fairtrade';

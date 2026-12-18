@@ -3,7 +3,7 @@
 $ErrorActionPreference = 'Stop'
 $app = Split-Path $PSScriptRoot -Parent
 $file = Join-Path $app 'data\events.json'
-$cats = 'einkaufen','restaurants','automaten','koerperpflege','reinigung','fahrrad','secondhand','haushalt','mode','fairtrade','upcycling','reparaturen','kinder','beratung','vereine','sonstiges'
+$cats = 'einkaufen','restaurants','fahrrad','secondhand','haushalt','fairtrade','upcycling','reparaturen','beratung','vereine','sonstiges'
 $errors = New-Object System.Collections.Generic.List[string]
 $warnings = New-Object System.Collections.Generic.List[string]
 

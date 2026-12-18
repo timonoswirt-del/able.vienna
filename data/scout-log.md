@@ -1,5 +1,28 @@
 # Event-Scout Log
 
+## 2026-12-18
+
+- Neu: 49 · Aktualisiert: 1 (Repair Café LoK von 26.1. 14–16 Uhr auf 19.1. 13–15:30 verschoben, neue id 2027-01-19-repair-cafe-lok) · Entfernt: 0 (nichts länger als 7 Tage vorbei, keine Absagen gefunden)
+- Zeitraum: 18.12.2026 – 16.02.2027 · Gesamt jetzt 116 Events
+- Nach Typ: Nachbarschaftstreffen 11, Flohmarkt 9, Meetup 8 (Sprachcafés u. a.), Vereinstreffen 7, Workshop 4, Sonstiges 3, Vortrag 2, Repair Café 2, Demo 1, Führung 1, Markt 1
+- Genutzte Quellen: repairteam-wien.at (Liste + Detailseiten), flohmarkt.at (Liste bis /135 ohne /105–/119, Detailseiten), werkimpuls.at (/termine-2/, Werkcafé), wienerwaesch.info, gbstern.at/termine/monat/202612–202702, la21.wien (Detailseiten), wien.gv.at/veranstaltungen (über Websuche), umweltberatung.at (Übersicht), zeit.diebin.at, frauenhetz.jetzt, WUK, Vetmeduni Lectures for Future
+- Neue funktionierende Quellen:
+  - LA21-Sitemap `https://la21.wien/veranstaltung-sitemap.xml` (alle /termin/-Seiten, robots.txt erlaubt) – löst das JavaScript-Problem der Terminliste
+  - Hilfswerk Nachbarschaftszentren `https://www.nachbarschaftszentren.at/angebote/flohmaerkte` und `/angebote/vortraege-workshops` (Detailseiten vollständig)
+  - Repair Team Datumssprung: `?post_type=tribe_events&tribe-bar-date=2027-02-07`
+  - City Farm Augarten `https://www.cityfarm.wien/` (Workshops Garten/Wintergemüse)
+  - Werksalon `https://werksalon.at/` (Reparatur-Workshops; laut Seite Jänner–März keine Gruppenkurse)
+  - Attac Termine `https://www.attac.at/termine` (Liste ohne Uhrzeit, Detailseiten vollständig)
+  - Critical Mass `https://criticalmass.in/wien` (nur explizit gelistete Termine aufnehmen)
+  - getestet, aber nichts Passendes: ccca.ac.at/kalender, depot.or.at/programm, vienna.impacthub.net/events
+- Probleme:
+  - criticalmass.at weiterhin TLS-Fehler; fridaysforfuture.at/termine und global2000.at/veranstaltungen 404; gartenpolylog.org/termine leer; radlobby.at/wien/termine ohne Inhalte (verweist auf JS-Seite radfahreninwien.at)
+  - brunnenpassage.at/kalender lädt per JavaScript; Monatsprogramm-PDF Jänner lesbar, aber keine passenden Themen
+  - viele ältere wien.gv.at-Detailseiten liefern 404
+  - Geocoding „Am Schöpfwerk 31/3/R1“ schlug fehl, mit „Am Schöpfwerk 31“ ermittelt; Christbaum-Lieferung (ganzer 15. Bezirk) ohne Kartenpunkt
+  - Nicht aufgenommen: KPÖ-Kleiderschenkerei Brigittenau und KPÖ-Flohmarkt Liesing (parteiorganisiert), Heilsarmee-Flohmarkt 6.2. (früher widersprüchliche Uhrzeiten), Mini-Flohmarkt NBZ 6 (Dauerangebot ohne konkreten Termin), zwei LA21-Treffen im Café der Provinz (Adresse nur aus Drittquellen), Sozialflohmarkt 1230 und Alt Ottakringer Weihnachtsmarkt (nur private Kontakte), Kinderflohmarkt Eventhasi und weitere kommerzielle Märkte, GB*-Klöppeln 21.1. (Datum widerspricht Rhythmus), NBZ-8-Flohmarkt 23.12. (Zeiten widersprüchlich), Bikekitchen 24.12. (ohne Adresse), CCCA-Webinar (Veranstalter unklar), Impact-Hub-Events (Member-only bzw. ohne Bezug)
+  - Grenzfälle aufgenommen: Attac-Grundeinkommen-Treffen (sozial, schwacher Nachhaltigkeitsbezug), Werksalon Möbel-Reparatur (kostenpflichtig, GmbH), Christbaum-Lieferung (Zeitangabe 9–13 Uhr = Anmeldung ab 9, Lieferung 10–13)
+
 ## 2026-12-14 (zweiter Lauf, 15:10)
 
 - Neu: 32 · Aktualisiert: 2 (Kost-Nix Stöberplatz 11.1.: Telefon ergänzt; Lichtermeer ME/CFS: drittes Stichwort) · Entfernt: 0

@@ -1,4 +1,4 @@
-// Die 15 Filter-Kategorien der App (Reihenfolge = Reihenfolge im Filter).
+// Die Filter-Kategorien der App (Reihenfolge = Reihenfolge im Filter).
 window.CATEGORIES = [
   { id: 'einkaufen',     name: 'Einkaufen',                 color: '#7cb342', icon: '🛒',
     subs: [
@@ -13,9 +13,6 @@ window.CATEGORIES = [
       { id: 'restaurant-vegetarisch', name: 'Vegetarisch', icon: 'V+', mark: 'V+', markColor: '#7cb342' },
       { id: 'restaurant-nachhaltig',  name: 'Nachhaltig (Bio)', icon: '♻️' },
     ] },
-  { id: 'automaten',     name: 'Automaten/Milchautomaten',  color: '#4fc3f7', icon: '🥛' },
-  { id: 'koerperpflege', name: 'Körperpflege',              color: '#f06292', icon: '🧴' },
-  { id: 'reinigung',     name: 'Reinigungsmittel',          color: '#26a69a', icon: '🧽' },
   { id: 'fahrrad',       name: 'Fahrrad',                   color: '#1e88e5', icon: '🚲',
     subs: [
       { id: 'fahrrad-station',   name: 'Reparaturbox / 24/7 Selbstreparatur', icon: '🔧' },
@@ -24,11 +21,9 @@ window.CATEGORIES = [
     ] },
   { id: 'secondhand',    name: 'Second Hand',               color: '#8d6e63', icon: '♻️' },
   { id: 'haushalt',      name: 'Haushalt & Garten',         color: '#43a047', icon: '🪴' },
-  { id: 'mode',          name: '(Faire) Mode',              color: '#ab47bc', icon: '👕' },
   { id: 'fairtrade',     name: 'Fair Trade',                color: '#ef6c00', icon: '🤝' },
   { id: 'upcycling',     name: 'Upcycling',                 color: '#00897b', icon: '🔁' },
   { id: 'reparaturen',   name: 'Reparaturen',               color: '#546e7a', icon: '🔧' },
-  { id: 'kinder',        name: 'Kinder',                    color: '#ffb300', icon: '🧸' },
   { id: 'beratung',      name: 'Beratung',                  color: '#5c6bc0', icon: '💬' },
   { id: 'vereine',       name: 'Vereine & Initiativen',     color: '#e8505b', icon: '🫶' },
   { id: 'sonstiges',     name: 'Sonstiges',                 color: '#9e9e9e', icon: '✨' },

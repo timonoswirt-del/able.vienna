@@ -113,12 +113,12 @@ Feldregeln:
 - `id`: `JJJJ-MM-TT-kurzer-titel` (Kleinbuchstaben, Bindestriche, ohne Umlaute), eindeutig.
 - `type`: eins von Flohmarkt, Tauschmarkt, Markt, Repair Café, Workshop, Vortrag, Lesung, Diskussion, Demo, Nachbarschaftstreffen, Vereinstreffen, Fest, Film, Führung, Meetup, Sonstiges.
 - `category`: genau eine dieser IDs:
-  - `einkaufen` (Märkte, Bioläden, Lebensmittel-Events), `restaurants` (z. B. vegane Kochabende, Food-Festivals), `automaten`, `koerperpflege`, `reinigung`, `fahrrad`, `secondhand`, `haushalt`, `mode`, `fairtrade`, `upcycling`, `reparaturen`, `kinder`, `beratung`, `vereine`, `sonstiges`
+  - `einkaufen` (Märkte, Bioläden, Lebensmittel-Events), `restaurants` (z. B. vegane Kochabende, Food-Festivals), `fahrrad`, `secondhand`, `haushalt`, `fairtrade` (auch faire Mode), `upcycling`, `reparaturen`, `beratung`, `vereine`, `sonstiges`
   - Flohmärkte: `secondhand`. Kleidertausch: `mode`. Vereinstreffen, offene Abende von Initiativen/NGOs: `vereine`. Klima-, Gender- und Demo-Events, Vorträge, Lesungen, Diskussionen und Nachbarschaft: meist `sonstiges`, bei Beratungsangeboten `beratung`.
 - `tags`: 3–6 Stichwörter, klein, ohne `#`, ohne Leerzeichen. Bevorzuge diese, damit der Filter übersichtlich bleibt:
   - Themen: `klima`, `umwelt`, `gender`, `feminismus`, `innovation`, `verein`, `nachbarschaft`, `demo`
   - Formate: `vortrag`, `lesung`, `diskussion`, `workshop`, `flohmarkt`, `tauschen`, `secondhand`, `reparieren`, `upcycling`, `zerowaste`, `regional`, `bio`, `fahrrad`, `garten`
-  - Zielgruppen und Sonstiges: `kinder`, `familie`, `gratis`, `community`, `kunst`, `film`, `energie`, `mobilität`, `fairtrade`, `kleidung`, `bücher`
+  - Zielgruppen und Sonstiges: `familie`, `gratis`, `community`, `kunst`, `film`, `energie`, `mobilität`, `fairtrade`, `kleidung`, `bücher`
   - Neue Stichwörter nur, wenn keines passt.
 - `end`: Ist kein Ende bekannt, `null`. Die App zeigt dann „ab 17:00 Uhr“.
 - `lat`/`lon`: mit dem fertigen Skript ermitteln, das auch Umlaute und ß richtig überträgt und das Tempo-Limit einhält:

@@ -272,6 +272,43 @@
      ========================================================= */
   const map = L.map('map', { zoomControl: false }).setView([48.2085, 16.3721], 13);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+  // Mein Standort (wie bei Google Maps): Start bleibt die Wien-Ansicht, erst ein Tipp auf den Button zoomt zum Standort
+  let meDot = null, meRing = null, meWatch = null, meFollow = false;
+  const LocateControl = L.Control.extend({
+    options: { position: 'bottomright' },
+    onAdd() {
+      const b = L.DomUtil.create('button', 'locate-btn');
+      b.type = 'button'; b.title = 'Mein Standort'; b.setAttribute('aria-label', 'Mein Standort');
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+      L.DomEvent.disableClickPropagation(b);
+      L.DomEvent.on(b, 'click', () => locateMe(b));
+      return b;
+    },
+  });
+  new LocateControl().addTo(map);
+
+  function showMe(pos) {
+    const ll = [pos.coords.latitude, pos.coords.longitude], acc = pos.coords.accuracy || 0;
+    if (!meDot) {
+      meRing = L.circle(ll, { radius: acc, color: '#1a73e8', weight: 1, fillColor: '#1a73e8', fillOpacity: .12, interactive: false }).addTo(map);
+      meDot = L.marker(ll, { icon: L.divIcon({ className: 'me-dot', iconSize: [20, 20] }), interactive: false, zIndexOffset: 1000 }).addTo(map);
+    } else { meDot.setLatLng(ll); meRing.setLatLng(ll).setRadius(acc); }
+    if (meFollow) { map.setView(ll, Math.max(map.getZoom(), 16)); meFollow = false; }
+  }
+  function locateMe(btn) {
+    if (!('geolocation' in navigator)) { toast('Dein Browser kann den Standort nicht bestimmen'); return; }
+    if (meDot) { map.setView(meDot.getLatLng(), Math.max(map.getZoom(), 16)); return; } // schon bekannt → hinspringen
+    btn.classList.add('busy'); meFollow = true;
+    meWatch = navigator.geolocation.watchPosition(
+      pos => { btn.classList.remove('busy'); btn.classList.add('on'); showMe(pos); },
+      err => {
+        btn.classList.remove('busy'); meFollow = false;
+        if (meWatch != null) { navigator.geolocation.clearWatch(meWatch); meWatch = null; }
+        toast(err.code === 1 ? 'Standort nicht freigegeben – bitte in den Browser-Einstellungen erlauben' : 'Standort konnte nicht bestimmt werden');
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+  }
   // OSM-Kacheln; per CSS-Filter (.leaflet-tile-pane) ruhiger dargestellt
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
@@ -408,9 +445,11 @@
   }
 
   // Orte laden
+  let statusTimer;
   async function loadPlaces(force) {
     const status = $('#map-status');
-    status.textContent = 'Lade Orte aus OpenStreetMap …';
+    clearTimeout(statusTimer); status.classList.remove('mini');
+    status.textContent = 'Lade Orte …';
     if (!force && !places.some(p => p.osmId)) { // noch keine OSM-Daten angezeigt
       const instant = getInstantOsmPlaces();
       if (instant.length) {
@@ -425,16 +464,19 @@
       const when = time ? new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' }).format(time) : '';
       const note = { live: '', cache: '', 'cache-alt': ` (Stand ${when}, Server gerade nicht erreichbar)`, snapshot: ` (gespeicherte Kopie${when ? ', Stand ' + when : ''})` }[source];
       status.innerHTML = `${places.length} Orte · OpenStreetMap${esc(note)} & Stadt Wien`;
-      if (source === 'live' || source === 'cache') setTimeout(() => { status.textContent = ''; }, 3500);
-      else status.insertAdjacentHTML('beforeend', ' · <a href="#" data-retry>neu laden</a>');
+      if (source === 'live' || source === 'cache') statusTimer = setTimeout(() => { status.textContent = ''; }, 2500);
+      else { status.insertAdjacentHTML('beforeend', ' · <a href="#" data-retry>neu laden</a>'); statusTimer = setTimeout(() => status.classList.add('mini'), 3000); }
     } catch (err) {
       console.error(err);
-      status.innerHTML = 'OpenStreetMap-Server gerade nicht erreichbar. <a href="#" data-retry>Erneut versuchen</a>';
+      status.innerHTML = 'Server gerade nicht erreichbar. <a href="#" data-retry>Erneut versuchen</a>';
+      statusTimer = setTimeout(() => status.classList.add('mini'), 3000);
     }
     renderFilterList(); renderMarkers();
   }
+  // Zusammengeklappten Status (ⓘ) per Tipp auf- und wieder zuklappen
   $('#map-status').addEventListener('click', e => {
-    if (e.target.matches('[data-retry]')) { e.preventDefault(); loadPlaces(true); }
+    if (e.target.matches('[data-retry]')) { e.preventDefault(); loadPlaces(true); return; }
+    clearTimeout(statusTimer); e.currentTarget.classList.toggle('mini');
   });
   loadPlaces(false);
 
@@ -533,7 +575,8 @@
   $('#tag-reset').addEventListener('click', () => { activeTags.clear(); renderCalendar(); });
 
   // Event passt zu Kategorie-Filter UND (falls Stichwörter gewählt) zu mindestens einem Stichwort
-  const matches = e => activeCats.has(e.category) && (activeTags.size === 0 || (e.tags || []).some(t => activeTags.has(t)));
+  // Kalender hat eigene Filter (Zeitraum, #Stichwörter) – der Kategorien-Filter der Karte gilt hier nicht
+  const matches = e => (activeTags.size === 0 || (e.tags || []).some(t => activeTags.has(t)));
   // Mehrtägige Events (z. B. Flohmarkt Di–Do) erscheinen an jedem Tag zwischen Start- und Enddatum.
   // Langläufer (> 7 Tage, z. B. Ausstellungen) stehen nicht in jeder Tagesliste, sondern gesammelt unter "läuft gerade".
   const isLong = e => (new Date(e.end.slice(0, 10)) - new Date(e.start.slice(0, 10))) / 864e5 > 7;
@@ -945,9 +988,9 @@
     const today = startOfToday();
     const todayKey = dayKey(today);
 
-    // Schwarze Box: immer nur heute (Stichwort-Filter gilt hier nicht, nur die Kategorien der Karte)
+    // Schwarze Box: immer nur heute (hier gilt kein Filter)
     $('#today-big').textContent = 'Heute ist ' + fmtLong.format(today);
-    const todayAll = events.filter(e => runsOn(e, todayKey) && activeCats.has(e.category));
+    const todayAll = events.filter(e => runsOn(e, todayKey));
     $('#today-events').innerHTML = eventItems(todayAll.filter(e => !isLong(e)), false, 'Heute keine Events.') +
       ongoingBlock(null, todayAll.filter(isLong));
 
@@ -967,7 +1010,7 @@
   const TYPE_LABEL = { verschenken: 'Verschenken', verleihen: 'Verleihen', tauschen: 'Tauschen', suchen: 'Suche' };
   const DEMO_POSTS = [
     { id: 'p1', type: 'verleihen', title: 'Bohrmaschine zum Ausborgen', text: 'Gerne für ein Wochenende.', category: 'haushalt', district: '7., Neubau', contact: 'Nachricht über die App', date: Date.now() - 864e5, demo: true },
-    { id: 'p2', type: 'verschenken', title: 'Kinderfahrrad 16 Zoll', text: 'Etwas abgenutzt, fährt aber gut.', category: 'kinder', district: '16., Ottakring', contact: 'Nachricht über die App', date: Date.now() - 2 * 864e5, demo: true },
+    { id: 'p2', type: 'verschenken', title: 'Kinderfahrrad 16 Zoll', text: 'Etwas abgenutzt, fährt aber gut.', category: 'secondhand', district: '16., Ottakring', contact: 'Nachricht über die App', date: Date.now() - 2 * 864e5, demo: true },
     { id: 'p3', type: 'suchen', title: 'Einmachgläser', text: 'Für Marmelade, gerne auch gemischt.', category: 'einkaufen', district: '2., Leopoldstadt', contact: 'Nachricht über die App', date: Date.now() - 3 * 864e5, demo: true },
     { id: 'p4', type: 'tauschen', title: 'Zimmerpflanzen-Ableger gegen Kräuter', text: 'Habe Monstera- und Efeutute-Ableger.', category: 'haushalt', district: '22., Donaustadt', contact: 'Nachricht über die App', date: Date.now() - 4 * 864e5, demo: true },
   ];

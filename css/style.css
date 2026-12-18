@@ -137,17 +137,27 @@ main { position: fixed; top: var(--topbar-h); bottom: 0; left: 0; right: 0; }
 .filter-extra input { accent-color: var(--green); width: 18px; height: 18px; margin: 0; }
 @media (max-width: 360px) { .filter-list { grid-template-columns: 1fr; } }
 
+/* Ladestatus: klein am linken Rand, klappt nach ein paar Sekunden zu einem Punkt zusammen */
 .map-status {
-  position: absolute; bottom: calc(var(--tabbar-h) + 14px); left: 50%; transform: translateX(-50%); z-index: 800;
-  background: var(--card); color: var(--ink); padding: 8px 14px; border-radius: 999px; font-size: 0.8rem;
-  box-shadow: var(--shadow); max-width: 90%; text-align: center; border: 1px solid var(--line);
+  position: absolute; bottom: calc(var(--tabbar-h) + 30px); left: 10px; z-index: 800;
+  background: rgba(255,255,255,.92); color: var(--muted); padding: 5px 10px; border-radius: 999px; font-size: 0.72rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,.12); max-width: min(60%, 320px); text-align: left; border: 1px solid var(--line);
+  cursor: pointer; line-height: 1.35;
 }
 .map-status:empty { display: none; }
+.map-status.mini { width: 26px; height: 26px; padding: 0; font-size: 0; overflow: hidden; display: grid; place-items: center; }
+.map-status.mini::before { content: 'i'; font: 700 12px/1 Georgia, serif; color: var(--muted); }
+.map-status.mini a { display: none; }
 .map-status a { color: var(--green); font-weight: 600; }
 
 .leaflet-bottom.leaflet-right { bottom: calc(var(--tabbar-h) + 8px); }
 .leaflet-control-zoom { border: 0 !important; box-shadow: var(--shadow) !important; border-radius: 14px !important; overflow: hidden; }
 .leaflet-control-zoom a { width: 40px !important; height: 40px !important; line-height: 40px !important; color: var(--ink) !important; }
+.locate-btn { width: 40px; height: 40px; border: 0; border-radius: 14px; background: #fff; color: var(--ink); box-shadow: var(--shadow); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.locate-btn.on { color: #1a73e8; }
+.locate-btn.busy svg { animation: locate-pulse 1s ease-in-out infinite; }
+@keyframes locate-pulse { 50% { opacity: .3; } }
+.me-dot { background: #1a73e8; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.15), 0 1px 4px rgba(0,0,0,.3); box-sizing: border-box; }
 .leaflet-control-attribution { font-size: 10px; background: rgba(247,246,242,.8) !important; border-radius: 8px 0 0 0; }
 
 /* Marker */

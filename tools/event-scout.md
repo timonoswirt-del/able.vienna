@@ -88,7 +88,9 @@ Neue Quellen, die funktionieren, notierst du im Log mit URL. Diese Anleitung sel
     {
       "id": "2026-12-19-repair-cafe-neubau",
       "title": "Repair Café Neubau",
+      "title_en": "Repair Café Neubau",
       "type": "Repair Café",
+      "type_en": "Repair Café",
       "category": "reparaturen",
       "tags": ["reparieren", "elektronik", "gratis", "community"],
       "start": "2026-12-19T15:00",
@@ -99,7 +101,9 @@ Neue Quellen, die funktionieren, notierst du im Log mit URL. Diese Anleitung sel
       "lat": 48.2,
       "lon": 16.35,
       "description": "Eigene Zusammenfassung in 2–4 Sätzen.",
+      "description_en": "The same summary in English.",
       "price": "gratis",
+      "price_en": "free",
       "registration": { "url": "https://…" },
       "contact": { "name": "Veranstalter", "email": "…", "phone": "…", "website": "https://…" },
       "source": { "name": "Name der Quelle", "url": "https://direkter-link-zum-event" },
@@ -126,6 +130,8 @@ Feldregeln:
   Mehrere Adressen: eine pro Zeile in eine UTF-8-Datei im Scratchpad schreiben und `-InFile <pfad>` übergeben. Keine eigenen Geocode-Skripte schreiben. Bei `null` bleibt das Event ohne Kartenpunkt.
 - `registration`: nur angeben, wenn eine Anmeldung nötig oder möglich ist. Ist kein Link bekannt, `"url": ""` eintragen.
 - `price`: z. B. `"gratis"`, `"€ 5"`, `"freie Spende"`. Weglassen, wenn unbekannt.
+- **Englisch:** Jedes Event bekommt zusätzlich `title_en`, `description_en`, `type_en` und (wenn `price` gesetzt ist) `price_en` – jeweils direkt nach dem deutschen Feld. Natürliche, knappe Übersetzung, nichts dazuerfinden; Eigennamen (Orte, Organisationen, Marken, Straßen, Bezirke) bleiben unverändert. `type_en` z. B.: Flohmarkt → `Flea market`, Workshop → `Workshop`, Vortrag → `Talk`, Nachbarschaftstreffen → `Neighbourhood meetup`, Sonstiges → `Other`; `gratis` → `free`.
+- **Neue Stichwörter:** Verwendest du ein Stichwort, das noch nicht in `data/en-tags.js` steht, trägst du es dort mit englischer Bezeichnung ein (klein, 1–3 Wörter, z. B. `"flohmarkt": "flea market"`).
 - `source.url`: **Pflicht**. Direkter Link zur Seite, auf der du das Event geprüft hast.
 - `found`: Datum, an dem du das Event zuerst gefunden hast. Bei Updates nicht ändern.
 
@@ -140,4 +146,4 @@ Feldregeln:
 7. Prüfen: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\check-events.ps1`. Bei **Fehlern** korrigieren, bis es `OK` meldet. **Warnungen** möglichst auch beheben.
 8. In `data/scout-log.md` einen neuen Eintrag **ganz oben** einfügen (neueste zuerst): Datum, Anzahl neu, aktualisiert, entfernt, genutzte Quellen, neue funktionierende Quellen und Probleme (z. B. Seite nicht erreichbar).
 
-Ändere **keine anderen Dateien** der App.
+Ändere **keine anderen Dateien** der App (Ausnahme: neue Stichwörter in `data/en-tags.js`).

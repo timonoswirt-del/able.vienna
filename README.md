@@ -15,7 +15,13 @@ Dann http://localhost:8080 öffnen. (Kein Build-Schritt, kein Node/Python nötig
 
 1. **Karte** – OSM-Karte (Leaflet), Suche über Orte, Events und Adressen (Nominatim), Filter nach den 15 Kategorien, Events der nächsten 7 Tage als 📅-Marker.
 2. **Kalender** – „Heute ist …“ mit den heutigen Events, Monatsansicht mit farbigen Punkten pro Kategorie, Tagesliste, Sprung auf die Karte.
-3. **Teilen** (erster Entwurf) – Tauschbörse (Verschenken / Verleihen / Tauschen / Suche, nach Bezirk filterbar), Inserat erstellen, Ort/Event melden, App teilen.
+3. **Profil** – Profil erstellen/bearbeiten (E-Mail, Name, optional Bild + Biografie), „Meine Orte“ (♥ Favoriten + eigene Listen), Sprache (Deutsch/Englisch).
+   Profil und gespeicherte Daten liegen vorerst nur lokal im Browser (`js/account.js`); für einen echten Login wird nur diese Datei ausgetauscht.
+
+## Sprachen
+
+- Oberflächentexte: `js/i18n.js` (Deutsch + Englisch, `t('schlüssel')`).
+- Inhalte: `data/en-places.js` (Beschreibungen kuratierter Orte), Felder `*_en` in `data/events.json`, `data/en-tags.js` (Stichwörter), `name_en` in `js/categories.js`. Eigennamen bleiben im Original.
 
 ## Daten
 

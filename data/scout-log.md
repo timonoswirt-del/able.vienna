@@ -1,5 +1,25 @@
 # Event-Scout Log
 
+## 2026-12-19
+
+- Neu: 25 · Aktualisiert: 2 (Frauenhetz 12.1. und 15.1.: `price: "gratis"` laut Veranstaltungsübersicht) · Entfernt: 0 (nichts länger als 7 Tage vorbei, keine Absagen gefunden)
+- Zeitraum: 19.12.2026 – 17.02.2027 · Gesamt jetzt 141 Events
+- Nach Typ: Nachbarschaftstreffen 8, Vereinstreffen 5 (4× SambaSisters, Senior*innen-Attac), Meetup 5 (4× Sprachcafé Liesing, Bildungstauschkreis), Repair Café 3, Diskussion 2, Workshop 1, Flohmarkt 1
+- Genutzte Quellen: flohmarkt.at (Liste bis /135 + 18 Detailseiten), repairteam-wien.at (Liste + Datumssprünge), gbstern.at/termine/monat/202612–202702, la21.wien (Sitemap + 19 Terminseiten), nachbarschaftszentren.at, zeit.diebin.at, frauenhetz.jetzt, attac.at/termine, wuk.at, vorlesungen.wien.gv.at, umweltberatung.at/kalender-umweltberatung/, wienerwaesch.info, werkimpuls.at, cityfarm.wien, brunnenpassage.at/kalender
+- Neue funktionierende Quellen:
+  - Depot `https://depot.or.at/programm` (Monatsprogramm mit Datum, Zeit, Ort; Eintritt frei)
+  - Kulturhaus Brotfabrik `https://www.kulturhaus-brotfabrik.at/veranstaltungen` (Repaircafé, Sprachcafé, Kochrunde; Liste nur bis Ende Jänner)
+  - WUK Lederwerkstatt `https://www.wuk.at/offene-werkstatt-fuer-leder-und-design/` (Reparatur Café jeden letzten Samstag, Pause Juli/Dezember)
+  - Werksalon `https://werksalon.at/repair-cafe-fuer-elektrogeraete/` (Termine direkt auf der Seite)
+  - attac.at/termine war heute sehr ergiebig (6 Events); umweltberatung-Kalender gut als Übersicht für neue Veranstalter
+- Probleme:
+  - Websuchen „Klimademo Wien Jänner 2027“, „Fridays for Future Wien“, „System Change not Climate Change Wien“, „Radlobby Wien Termine 2027“, „foodsharing Wien 2027“, „Kleidertausch Wien Jänner 2027“: nur Vorjahrestreffer, keine Klimademo im Zeitraum angekündigt
+  - klimabuendnis.at/termine 404; craftistas.at/workshops lädt Kalender eingebettet (Offene Frauen*Werkstatt 13.1./10.2., Reparatur Café Holz 19.1. daher nicht prüfbar); amerlinghaus.at ohne Termine; volkskundemuseum.at nur Feiertagsschließung; ältere wien.gv.at-Seiten (fashion-swap u. a.) 404
+  - la21.wien brach beim Abruf von sprachcafe-liesing-7 ab; Sprachcafé Liesing -6 nennt keine Uhrzeit → 4 Termine als ganztägig eingetragen
+  - Adressen Dorotheergasse 18 (Nachbarschaftsinitiative Innere Stadt) und Viktoriagasse 5, 1150 (Fokus-Treffen) stammen aus den Kartendaten derselben LA21-Seite
+  - Offen zum Nachprüfen: `2027-02-11-frag-die-baupolizei-donaustadt` fehlt in der GB*-Februarübersicht (Quelle wien.gv.at, nicht neu geprüft); Salon Servus Favoriten 20.1./3.2. fehlen in den GB*-Monatsübersichten, Detailseite 3202 listet sie aber weiter; Winter-Flohmarkt Stadion Center 17.1. ist nicht unter den nächsten 4 Serienterminen und der Veranstalter eher kommerziell – belassen, keine weiteren Termine ergänzt
+  - Nicht aufgenommen: Bildungstauschkreis 15.1. (URL der Detailseite nennt 1.1.2027 – widersprüchlich), Werksalon-Seite Repair Café 17.2. (Duplikat des Repair-Team-Termins, Angaben zusammengeführt), SambaSisters 1.2./8.2. (Serienlimit), LA21 Projekte-Treff Neubau (Datum widersprüchlich), LA21 Grätzl-Treffen Baumgarten/Begrünung Währing/Schreibwerkstatt (kein Ort), Bikekitchen 24.12. (unsicher), GB* Offene Musiksession (Uhrzeiten widersprüchlich), SPÖ-Reparaturcafé Leopoldstadt 9.1. (Parteiveranstalter), KPÖ-Termine, Alt Ottakringer Weihnachtsmarkt (nur privater Kontakt), kommerzielle und private Flohmärkte, Depot 12.1./17.2. und Kropotkin-Vortrag (kein Themenbezug), WUK Abholmarkt (kein Event), Werksalon-Kurse und VHS-Termine (nicht auf Originalseite prüfbar)
+
 ## 2026-12-18
 
 - Neu: 49 · Aktualisiert: 1 (Repair Café LoK von 26.1. 14–16 Uhr auf 19.1. 13–15:30 verschoben, neue id 2027-01-19-repair-cafe-lok) · Entfernt: 0 (nichts länger als 7 Tage vorbei, keine Absagen gefunden)

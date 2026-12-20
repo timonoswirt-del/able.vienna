@@ -62,15 +62,21 @@ main { position: fixed; top: var(--topbar-h); bottom: 0; left: 0; right: 0; }
 /* ---------- Karte ---------- */
 #map { position: absolute; inset: 0; background: #eceae4; z-index: 0; }
 /* Kartenkacheln entsättigen → clean, die farbigen Marker stechen heraus */
-.leaflet-tile-pane { filter: grayscale(0.85) brightness(1.04) contrast(0.92); }
+.osm-raster { filter: grayscale(0.85) brightness(1.04) contrast(0.92); } /* nur die Ersatz-Karte */
 .map-tools {
   position: absolute; top: 4px; left: 12px; right: 12px; z-index: 800;
   display: flex; gap: 8px; align-items: flex-start;
 }
 .search-wrap { position: relative; flex: 1; }
 #search {
-  width: 100%; height: 48px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line);
+  width: 100%; height: 48px; padding: 0 48px 0 18px; border-radius: 999px; border: 1px solid var(--line);
   box-shadow: var(--shadow); background: var(--card); outline: none;
+}
+#search::placeholder { color: var(--muted); opacity: 1; }
+/* Lupe rechts im Suchfeld, gleiche Farbe wie der Platzhaltertext */
+.search-icon {
+  position: absolute; right: 17px; top: 14px; width: 20px; height: 20px;
+  color: var(--muted); pointer-events: none;
 }
 #search:focus { border-color: var(--ink); }
 .search-results {
@@ -164,7 +170,10 @@ main { position: fixed; top: var(--topbar-h); bottom: 0; left: 0; right: 0; }
 .pin {
   width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
   border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  /* Größe wächst mit dem Zoom (--pin-scale setzt app.js am Kartencontainer) */
+  transform: scale(var(--pin-scale, 1)); transition: transform .2s ease-out;
 }
+.pin.pin-hl { transform: scale(max(var(--pin-scale, 1), 0.9)); } /* ♥, Listen, Events heute: immer gut sichtbar */
 .pin span { font-size: 14px; line-height: 1; }
 .pin.event { border-radius: 10px; background: var(--ink) !important; border-color: var(--lime); }
 .pin-mark span { color: #fff; font-family: "Inter", sans-serif; font-weight: 800; font-size: 13px; letter-spacing: -0.03em; }
@@ -175,12 +184,9 @@ main { position: fixed; top: var(--topbar-h); bottom: 0; left: 0; right: 0; }
 .filter-list .filter-sep { grid-column: 1 / -1; padding: 10px 2px 0; font-size: 0.75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .filter-list .filter-sep small { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .popup .popup-src { margin: 8px 0 0; font-size: 0.72rem; color: var(--muted); }
-.able-cluster {
-  box-sizing: border-box; display: flex; align-items: center; justify-content: center;
-  background: var(--ink); color: #fff; border: 3px solid #fff; border-radius: 50%;
-  box-shadow: 0 2px 8px rgba(0,0,0,.25); font-family: "Inter", sans-serif; font-weight: 700; font-size: 0.8rem;
-}
-.able-cluster span { line-height: 1; font-variant-numeric: tabular-nums; }
+/* Bauchiges Herz (ersetzt das Zeichen ♥ überall) */
+.ih { width: 1em; height: 1em; fill: #e8505b; vertical-align: -0.14em; display: inline-block; }
+.ih-wrap { display: inline-flex; }
 
 /* Popups */
 .leaflet-popup-content-wrapper { border-radius: var(--radius); box-shadow: var(--shadow); padding: 4px; }
@@ -396,6 +402,23 @@ main { position: fixed; top: var(--topbar-h); bottom: 0; left: 0; right: 0; }
 .form input, .form select, .form textarea {
   padding: 11px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); width: 100%;
 }
+/* Anmeldung */
+.check-row { display: flex !important; flex-direction: row !important; align-items: flex-start; gap: 10px; font-size: 0.85rem; line-height: 1.45; color: var(--ink-soft); }
+.check-row input { width: 20px !important; height: 20px; flex: none; margin: 1px 0 0; accent-color: var(--green); }
+.check-row a, .legal-links a { color: var(--green); }
+.pw-wrap { position: relative; display: block; }
+.pw-wrap input { padding-right: 84px !important; width: 100%; }
+.pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--green); font-size: 0.78rem; font-weight: 700; padding: 6px 8px; }
+.pw-hint { margin: -6px 0 0 !important; }
+.forgot-link { align-self: flex-end; margin: -4px 0 0; }
+.code-input { font-size: 1.4rem !important; letter-spacing: 0.3em; text-align: center; font-variant-numeric: tabular-nums; }
+.legal-links { text-align: center; font-size: 0.78rem; color: var(--muted); margin: 4px 0 24px; text-transform: capitalize; }
+
+/* Profil-Reiter: Abschnitte untereinander */
+.psec { margin-bottom: 26px; }
+.psec-h { font-size: 1.15rem; font-weight: 700; margin: 0 2px 10px; }
+.psec .card + .card { margin-top: 12px; }
+
 .segmented { display: flex; background: #ebe9e2; border-radius: 999px; padding: 4px; margin-bottom: 16px; }
 .seg { flex: 1; border: 0; background: none; padding: 9px 4px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
 .seg.active { background: var(--card); color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
@@ -485,7 +508,8 @@ main { position: fixed; top: var(--topbar-h); bottom: 0; left: 0; right: 0; }
 .save-btn.on svg { fill: #e8505b; }
 /* Herz am Pin gespeicherter Orte */
 .pin { position: relative; }
-.pin-heart { position: absolute; top: -7px; right: -7px; width: 16px; height: 16px; border-radius: 50%; background: #e8505b; color: #fff; font-style: normal; font-size: 9px; line-height: 16px; text-align: center; border: 1.5px solid #fff; }
+.pin-heart { position: absolute; top: -7px; right: -7px; width: 17px; height: 17px; border-radius: 50%; background: #e8505b; border: 1.5px solid #fff; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.pin-heart .ih { width: 9px; height: 9px; fill: #fff; vertical-align: 0; }
 .chip.saved { color: #c03844; }
 .chip.saved small { font-weight: 700; opacity: .8; }
 .chip.saved.on { background: #e8505b; border-color: #e8505b; color: #fff; }

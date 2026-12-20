@@ -18,6 +18,17 @@ Dann http://localhost:8080 öffnen. (Kein Build-Schritt, kein Node/Python nötig
 3. **Profil** – Profil erstellen/bearbeiten (E-Mail, Name, optional Bild + Biografie), „Meine Orte“ (♥ Favoriten + eigene Listen), Sprache (Deutsch/Englisch).
    Profil und gespeicherte Daten liegen vorerst nur lokal im Browser (`js/account.js`); für einen echten Login wird nur diese Datei ausgetauscht.
 
+## Kartenhintergrund
+
+OpenFreeMap (kostenlos, ohne Schlüssel), Stil „Liberty“ über MapLibre GL, Farben in `googleish()` in `js/app.js` an Google Maps angelehnt.
+Ohne WebGL oder wenn der Stil nicht lädt, nimmt die App die klassischen OSM-Kacheln.
+
+## Als App installieren (PWA)
+
+`manifest.webmanifest` + `icons/` + `sw.js` machen able. installierbar („Zum Home-Bildschirm“, startet im Vollbild).
+Der Service Worker lädt eigene Dateien immer zuerst aus dem Netz und nutzt den Zwischenspeicher nur ohne Verbindung.
+Neue Datendateien in `CORE` in `sw.js` ergänzen; Icons neu erzeugen geht mit System.Drawing (Farben `#1d1d1b` / `#d4f06a`).
+
 ## Sprachen
 
 - Oberflächentexte: `js/i18n.js` (Deutsch + Englisch, `t('schlüssel')`).

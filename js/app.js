@@ -19,6 +19,32 @@
   const timeOf = iso => iso.slice(11, 16);
   const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 
+  // Bauchiges Herz (statt Schriftzeichen ♥) – überall in der App gleich
+  const HEART_PATH = 'M12 21c-.4 0-.8-.15-1.1-.42C6.4 16.7 2.5 13.3 2.5 8.9 2.5 5.9 4.8 3.5 7.6 3.5c1.8 0 3.4.95 4.4 2.4 1-1.45 2.6-2.4 4.4-2.4 2.8 0 5.1 2.4 5.1 5.4 0 4.4-3.9 7.8-8.4 11.68-.3.27-.7.42-1.1.42z';
+  const HEART_SOLID = `<svg class="ih" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}"/></svg>`;
+  // Jedes „♥“ in Texten (Übersetzungen, Toasts, Chips …) automatisch durch das Herz ersetzen
+  function heartify(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => n.nodeValue.includes('♥') && !n.parentNode.closest('textarea, script, style, title') ? 1 : 3,
+    });
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const n of nodes) {
+      const frag = document.createDocumentFragment();
+      n.nodeValue.split('♥').forEach((part, i) => {
+        if (i) { const s = document.createElement('span'); s.className = 'ih-wrap'; s.innerHTML = HEART_SOLID; frag.appendChild(s); }
+        if (part) frag.appendChild(document.createTextNode(part));
+      });
+      n.replaceWith(frag);
+    }
+  }
+  heartify(document.body);
+  new MutationObserver(ms => {
+    for (const m of ms) {
+      if (m.type === 'characterData') { if (m.target.nodeValue?.includes('♥') && m.target.parentNode) heartify(m.target.parentNode); }
+      else m.addedNodes.forEach(n => { if (n.nodeType === 1 || n.nodeType === 3) heartify(n.nodeType === 3 ? (n.parentNode || n) : n); });
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+
   // Hinweis unten; optional mit Button (action = { label, fn })
   function toast(msg, action) {
     const el = $('#toast');
@@ -327,46 +353,96 @@
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
   }
-  // OSM-Kacheln; per CSS-Filter (.leaflet-tile-pane) ruhiger dargestellt
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: t('attr') }).addTo(map);
+  // Kartenhintergrund: OpenFreeMap (Vektorkarte, Stil „Liberty“, an Google Maps angelehnt).
+  // Ohne WebGL oder wenn der Stil nicht lädt: klassische OSM-Kacheln, per CSS ruhiger dargestellt.
+  function useOsmRaster() {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: t('attr'), className: 'osm-raster' }).addTo(map);
+  }
+  function googleish(m) {
+    const set = (id, prop, val) => { if (m.getLayer(id)) m.setPaintProperty(id, prop, val); };
+    const hide = id => { if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', 'none'); };
+    set('background', 'background-color', '#f5f3f0');
+    set('landuse_residential', 'fill-color', '#f1efec');
+    ['park', 'landcover_grass', 'landuse_cemetery', 'landuse_pitch'].forEach(id => set(id, 'fill-color', '#cdebd0'));
+    set('landcover_wood', 'fill-color', '#bfe3c1');
+    set('park_outline', 'line-color', '#cdebd0');
+    set('water', 'fill-color', '#a6d4fa');
+    ['waterway_river', 'waterway_other', 'waterway_tunnel'].forEach(id => set(id, 'line-color', '#a6d4fa'));
+    set('building', 'fill-color', '#e8e6e2');
+    set('landuse_hospital', 'fill-color', '#f6e6e6');
+    set('landuse_school', 'fill-color', '#efede6');
+    // Straßen: weiß mit hellgrauem Rand, Autobahnen gelb – wie bei Google
+    for (const pre of ['road', 'bridge', 'tunnel']) {
+      ['link', 'secondary_tertiary', 'trunk_primary', 'street', 'minor', 'service_track'].forEach(k => {
+        set(`${pre}_${k}`, 'line-color', '#ffffff');
+        set(`${pre}_${k}_casing`, 'line-color', '#dcd8d2');
+      });
+      set(`${pre}_motorway`, 'line-color', '#fcd77f'); set(`${pre}_motorway_link`, 'line-color', '#fcd77f');
+      set(`${pre}_motorway_casing`, 'line-color', '#e7b95c'); set(`${pre}_motorway_link_casing`, 'line-color', '#e7b95c');
+    }
+    // Beschriftung in der App-Sprache: Deutsch → „Wien“, Englisch → „Vienna“
+    const label = LANG === 'en' ? ['coalesce', ['get', 'name_en'], ['get', 'name']] : ['coalesce', ['get', 'name:de'], ['get', 'name']];
+    for (const l of m.getStyle().layers) {
+      const tf = l.type === 'symbol' && m.getLayoutProperty(l.id, 'text-field');
+      if (tf && /name_en|name:latin/.test(JSON.stringify(tf))) m.setLayoutProperty(l.id, 'text-field', label);
+    }
+    // Fremde POI-Symbole aus – auf der Karte sollen nur unsere Orte auffallen (U-Bahn-Stationen bleiben)
+    ['poi_r20', 'poi_r7', 'poi_r1', 'building-3d'].forEach(hide);
+  }
+  (function addBaseMap() {
+    const c = document.createElement('canvas');
+    const webgl = !!(c.getContext('webgl2') || c.getContext('webgl'));
+    if (!webgl || !window.maplibregl || !L.maplibreGL) return useOsmRaster();
+    const gl = L.maplibreGL({
+      style: 'https://tiles.openfreemap.org/styles/liberty',
+      attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · ' + t('attr'),
+    }).addTo(map);
+    const m = gl.getMaplibreMap();
+    let ok = false;
+    m.on('style.load', () => { ok = true; googleish(m); });
+    setTimeout(() => { if (!ok) { map.removeLayer(gl); useOsmRaster(); } }, 8000); // Stil lädt nicht → Ersatz
+  })();
   map.on('click', () => { $('#filter-panel').hidden = true; $('#search-results').hidden = true; });
 
-  const cluster = L.markerClusterGroup({
-    showCoverageOnHover: false, maxClusterRadius: 45,
-    // eigenes Icon: Zahl exakt mittig (Größe wächst mit der Anzahl)
-    iconCreateFunction: c => {
-      const n = c.getChildCount();
-      const s = n < 10 ? 34 : n < 100 ? 38 : 44;
-      return L.divIcon({ html: `<span>${n}</span>`, className: 'able-cluster', iconSize: L.point(s, s) });
-    },
-  });
-  const eventLayer = L.layerGroup();
-  map.addLayer(cluster); map.addLayer(eventLayer);
-  const markerById = new Map();
+  // Übersicht: jeder Ort ist ein kleiner grüner Punkt (Canvas, schnell auch bei >1000 Orten).
+  // Ab DETAIL_ZOOM werden überall gleichzeitig Pins daraus. Highlights (♥, in Listen, Events heute)
+  // sind immer Pins.
+  const DETAIL_ZOOM = 14;
+  // Pins starten ab DETAIL_ZOOM klein und wachsen bis Zoom 17 auf volle Größe
+  const pinScale = z => z >= 17 ? 1 : z >= 16 ? 0.9 : z >= 15 ? 0.76 : 0.6;
+  const updatePinScale = () => map.getContainer().style.setProperty('--pin-scale', pinScale(map.getZoom()));
+  map.on('zoom', updatePinScale); updatePinScale();
+  const dotRenderer = L.canvas({ padding: 0.5, tolerance: 8 }); // tolerance: leichter zu treffen
+  const dotLayer = L.layerGroup().addTo(map);
+  const pinLayer = L.layerGroup().addTo(map);
+  const pinById = new Map();       // gerade angezeigte Pins (Orte + Events)
+  const isDetail = () => map.getZoom() >= DETAIL_ZOOM;
+  const dotRadius = () => { const z = map.getZoom(); return z >= 14 ? 4.4 : z >= 13 ? 3.3 : z >= 12 ? 2.7 : 2.2; };
 
   // Popups so öffnen, dass sie nicht unter Suchleiste/Pills (oben) oder Tab-Leiste (unten) rutschen
   const POPUP_OPTS = { autoPanPaddingTopLeft: L.point(12, 130), autoPanPaddingBottomRight: L.point(12, 100), maxWidth: 280 };
 
-  function pinIcon(cat, isEvent, sub, saved) {
+  function pinIcon(cat, isEvent, sub, saved, today) {
+    const hl = saved || today ? ' pin-hl' : '';
     const c = CAT_BY_ID[cat] || CAT_BY_ID.sonstiges;
     const s = SUB_BY_ID[sub];
-    const heart = saved ? '<i class="pin-heart">♥</i>' : '';
+    const heart = saved ? `<i class="pin-heart">${HEART_SOLID}</i>` : '';
     if (!isEvent && s?.mark) { // Text-Pin, z. B. grünes „V“ für vegan
       return L.divIcon({
         className: '', iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -16],
-        html: `<div class="pin pin-mark" style="background:${s.markColor}"><span>${s.mark}</span>${heart}</div>`,
+        html: `<div class="pin pin-mark${hl}" style="background:${s.markColor}"><span>${s.mark}</span>${heart}</div>`,
       });
     }
     const icon = isEvent ? '📅' : (s?.icon || c.icon);
     return L.divIcon({
       className: '', iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -16],
-      html: `<div class="pin ${isEvent ? 'event' : ''}" style="background:${c.color}"><span>${icon}</span>${heart}</div>`,
+      html: `<div class="pin${isEvent ? ' event' : ''}${hl}" style="background:${c.color}"><span>${icon}</span>${heart}</div>`,
     });
   }
   // Symbol einer Unterkategorie für Listen/Chips/Popups
   const subIcon = s => s.mark ? `<b class="vmark" style="background:${s.markColor}">${s.mark}</b>` : s.icon;
   const placeIcon = p => SUB_BY_ID[p.sub] ? subIcon(SUB_BY_ID[p.sub]) : (CAT_BY_ID[p.category] || CAT_BY_ID.sonstiges).icon;
-  const HEART = '<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2Z"/></svg>';
+  const HEART = `<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${HEART_PATH}"/></svg>`;
 
   function placePopup(p) {
     const c = CAT_BY_ID[p.category];
@@ -418,32 +494,74 @@
       .bindPopup(() => placePopup(p), POPUP_OPTS);
   }
 
+  function eventMarker(ev, today) {
+    return L.marker([ev.lat, ev.lon], { icon: pinIcon(ev.category, true, null, false, today), title: evT(ev, 'title'), zIndexOffset: 500 })
+      .bindPopup(() => eventPopup(ev), POPUP_OPTS);
+  }
+
+  // Punkt antippen: hinzoomen und den Ort direkt öffnen
+  function makeDot(item) {
+    const ll = [item.lat, item.lon];
+    return L.circleMarker(ll, {
+      renderer: dotRenderer, radius: dotRadius(),
+      color: '#ffffff', weight: 1, opacity: 0.9, fillColor: '#1f8a4c', fillOpacity: 0.62,
+    }).on('click', () => {
+      map.setView(ll, Math.max(16, map.getZoom()), { animate: false });
+      renderMarkers();
+      pinById.get(item.id)?.openPopup();
+    });
+  }
+
+  let renderedZoom = null, renderedDetail = null;
   function renderMarkers() {
-    cluster.clearLayers(); eventLayer.clearLayers(); markerById.clear();
-    const ms = [];
+    const detail = isDetail();
+    renderedZoom = map.getZoom(); renderedDetail = detail;
+    // im Detail nur Pins rund um den sichtbaren Ausschnitt (bei mittlerem Zoom knapper, das sind mehr Orte)
+    const area = map.getBounds().pad(map.getZoom() >= 15 ? 0.5 : 0.2);
+    const want = new Map();                // id → Ort/Event, das als Pin gezeigt werden soll
+    dotLayer.clearLayers();
     for (const p of places) {
       if (!placeVisible(p)) continue;
-      const m = placeMarker(p);
-      markerById.set(p.id, m); ms.push(m);
+      if (savedIds.has(p.id) || (detail && area.contains([p.lat, p.lon]))) want.set(p.id, { p });
+      else if (!detail) dotLayer.addLayer(makeDot(p));
     }
-    cluster.addLayers(ms);
     if (showEvents && !savedOnly) {
-      const from = startOfToday(), to = new Date(from); to.setDate(to.getDate() + 7);
+      const from = startOfToday(), tomorrow = new Date(from), to = new Date(from);
+      tomorrow.setDate(tomorrow.getDate() + 1); to.setDate(to.getDate() + 7);
       for (const ev of events) {
         const d = new Date(ev.start);
         if (d < from || d >= to || !activeCats.has(ev.category) || ev.lat == null) continue;
-        const m = L.marker([ev.lat, ev.lon], { icon: pinIcon(ev.category, true), title: evT(ev, 'title'), zIndexOffset: 500 })
-          .bindPopup(() => eventPopup(ev), POPUP_OPTS);
-        m.addTo(eventLayer); markerById.set(ev.id, m);
+        if (d < tomorrow || (detail && area.contains([ev.lat, ev.lon]))) want.set(ev.id, { ev, today: d < tomorrow }); // heute: immer Pin
+        else if (!detail) dotLayer.addLayer(makeDot(ev));
       }
     }
+    // Pins abgleichen statt alles neu zu zeichnen (ein offenes Popup bleibt offen)
+    for (const [id, m] of pinById) {
+      if (!want.has(id) && !m.isPopupOpen()) { pinLayer.removeLayer(m); pinById.delete(id); }
+    }
+    for (const [id, w] of want) {
+      const m = pinById.get(id);
+      if (m) { if (w.p && m.savedState !== savedIds.has(id)) refreshPlace(id); continue; }
+      const nm = w.p ? placeMarker(w.p) : eventMarker(w.ev, w.today);
+      if (w.p) nm.savedState = savedIds.has(id);
+      pinLayer.addLayer(nm); pinById.set(id, nm);
+    }
   }
+  // Zoomen/Verschieben: im Detail Pins nachladen, in der Übersicht nur die Punktgröße anpassen
+  map.on('moveend', () => {
+    if (isDetail() || renderedDetail !== isDetail()) return renderMarkers();
+    if (renderedZoom !== map.getZoom()) {
+      renderedZoom = map.getZoom();
+      const r = dotRadius(); dotLayer.eachLayer(d => d.setRadius(r));
+    }
+  });
 
-  // Nach ♥/Liste: nur den betroffenen Marker (Herz am Pin) und ein offenes Popup aktualisieren
+  // Nach ♥/Liste: Herz am Pin und ein offenes Popup aktualisieren
   function refreshPlace(id) {
-    const m = markerById.get(id), p = placeById(id);
+    const m = pinById.get(id), p = placeById(id);
     if (!m || !p) return;
-    m.setIcon(pinIcon(p.category, false, p.sub, savedIds.has(id)));
+    m.savedState = savedIds.has(id);
+    m.setIcon(pinIcon(p.category, false, p.sub, m.savedState));
     if (m.isPopupOpen()) m.setPopupContent(placePopup(p));
   }
 
@@ -458,15 +576,14 @@
       } else if (isEvent && !activeCats.has(item.category)) {
         activeCats.add(item.category); renderFilterList(); applyFilter();
       }
-      let m = markerById.get(item.id);
-      if (!m && isEvent) {
-        m = L.marker([item.lat, item.lon], { icon: pinIcon(item.category, true), zIndexOffset: 500 })
-          .bindPopup(() => eventPopup(item), POPUP_OPTS).addTo(eventLayer);
-        markerById.set(item.id, m);
+      map.setView([item.lat, item.lon], Math.max(17, map.getZoom()), { animate: false });
+      renderMarkers();
+      let m = pinById.get(item.id);
+      if (!m && isEvent) { // z. B. Event außerhalb der nächsten 7 Tage
+        m = eventMarker(item).addTo(pinLayer);
+        pinById.set(item.id, m);
       }
-      if (!m) { map.setView([item.lat, item.lon], 17); return; } // z. B. gespeicherter Ort, der nicht mehr in den Daten ist
-      if (cluster.hasLayer(m)) cluster.zoomToShowLayer(m, () => m.openPopup());
-      else { map.setView([item.lat, item.lon], 17); m.openPopup(); }
+      m?.openPopup(); // ohne Pin: z. B. gespeicherter Ort, der nicht mehr in den Daten ist
     }, 50);
   }
 
@@ -1104,22 +1221,24 @@
   /* =========================================================
      3. PROFIL – Profil, Meine Orte, Sprache
      ========================================================= */
-  let pseg = 'profil';
   let profileMode = 'view';      // view | edit (ohne Profil: Erstellen)
   let pendingAvatar;             // undefined = unverändert, '' = entfernen, sonst Bild (data-URL)
 
+  // Alle Abschnitte stehen untereinander – hier nur zum gewünschten Abschnitt scrollen
   function openPseg(name) {
-    pseg = name;
-    $$('[data-pseg]').forEach(b => b.classList.toggle('active', b.dataset.pseg === name));
-    $$('.pseg').forEach(p => { p.hidden = p.id !== 'pseg-' + name; });
     renderProfileTab();
+    const sec = $('#psec-' + name);
+    if (!sec || sec.hidden) return;
+    requestAnimationFrame(() => (name === 'profil' ? $('#tab-profil') : sec).scrollIntoView({ block: 'start' }));
   }
-  $$('[data-pseg]').forEach(b => b.addEventListener('click', () => openPseg(b.dataset.pseg)));
 
   function renderProfileTab() {
-    if (pseg === 'profil') renderProfile();
-    if (pseg === 'orte') renderMyPlaces();
-    if (pseg === 'sprache') $$('input[name="lang"]').forEach(r => { r.checked = r.value === LANG; });
+    renderProfile();
+    // „Meine Orte“ erst mit Profil – vorher steht direkt darüber das Formular zum Erstellen
+    $('#psec-orte').hidden = !Account.profile();
+    $('#psec-profil .psec-h').hidden = !Account.profile(); // ohne Profil reicht „Profil erstellen“
+    if (Account.profile()) renderMyPlaces();
+    $$('input[name="lang"]').forEach(r => { r.checked = r.value === LANG; });
   }
 
   const initials = p => ((p.firstName || p.displayName || '?')[0] + (p.lastName?.[0] || '')).toUpperCase();
@@ -1155,24 +1274,126 @@
     </div>`;
   }
 
+  /* ---------- Registrieren / Anmelden (E-Mail + Passwort, Bestätigung per Code) ---------- */
+  let authMode = 'signup';             // signup | login | forgot
+  let authBusy = false;
+  // { email, purpose: 'signup' | 'reset', firstName, sentAt } – überlebt Neuladen (Wechsel zur Mail-App)
+  const otpState = () => store.get('otp', null);
+  const LEGAL = 'rechtliches.html';
+  const PW_MIN = 8;
+
+  function authError(err) {
+    const m = String(err?.message || err || '').toLowerCase();
+    if (m.includes('invalid login credentials')) return t('auth.err_login');
+    if (m.includes('email not confirmed')) return t('auth.err_unconfirmed');
+    if (m.includes('already registered') || m.includes('already been registered')) return t('auth.err_exists');
+    if (m.includes('password') && (m.includes('should') || m.includes('weak') || m.includes('least'))) return t('auth.err_pw_short', { n: PW_MIN });
+    if (m.includes('same') && m.includes('password')) return t('auth.err_pw_same');
+    if (m.includes('signups not allowed') || m.includes('user not found')) return t('auth.err_noaccount');
+    if (err?.status === 429 || m.includes('rate limit') || m.includes('security purposes')) return t('auth.err_rate');
+    if (m.includes('expired') || m.includes('invalid') || m.includes('token')) return t('auth.err_code');
+    if (m.includes('offline') || m.includes('fetch')) return t('auth.err_offline');
+    return t('auth.err_generic');
+  }
+  const pwField = (name, label, auto) => `<label>${esc(label)}
+    <span class="pw-wrap"><input name="${name}" type="password" required minlength="${PW_MIN}" maxlength="72" autocomplete="${auto}">
+    <button type="button" class="pw-toggle" data-pw-toggle aria-label="${esc(t('auth.pw_show'))}">${esc(t('auth.pw_show'))}</button></span></label>`;
+  const btn = (label) => `<button type="submit" class="primary" ${authBusy ? 'disabled' : ''}>${esc(authBusy ? t('auth.busy') : label)}</button>`;
+
+  function renderAuth(box) {
+    const otp = otpState();
+    if (otp) { // Code aus der E-Mail eingeben
+      box.innerHTML = `<form id="auth-code" class="card form" novalidate>
+        <h2>${esc(t(otp.purpose === 'reset' ? 'auth.forgot_h' : 'auth.code_h'))}</h2>
+        <p class="muted">${esc(t('auth.code_p', { email: otp.email }))}</p>
+        <label>${esc(t('auth.code'))} <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" required class="code-input"></label>
+        <button type="submit" class="primary" ${authBusy ? 'disabled' : ''}>${esc(t(authBusy ? 'auth.busy' : 'auth.confirm'))}</button>
+        <div class="btn-row center small">
+          <button type="button" class="link-btn" data-auth-resend>${esc(t('auth.resend'))}</button>
+          <button type="button" class="link-btn" data-auth-reset>${esc(t('auth.other_email'))}</button>
+        </div>
+      </form>`;
+      return;
+    }
+    if (authMode === 'login') {
+      box.innerHTML = `<form id="auth-login" class="card form" novalidate>
+        <h2>${esc(t('auth.login_h'))}</h2>
+        <label>${esc(t('prof.email'))} <input name="email" type="email" required autocomplete="email" maxlength="120"></label>
+        ${pwField('password', t('auth.pw'), 'current-password')}
+        <button type="button" class="link-btn small forgot-link" data-auth-mode="forgot">${esc(t('auth.forgot'))}</button>
+        ${btn(t('auth.login_h'))}
+        <p class="hint center">${esc(t('auth.no_account'))} <button type="button" class="link-btn" data-auth-mode="signup">${esc(t('prof.create_h'))}</button></p>
+      </form>`;
+      return;
+    }
+    if (authMode === 'forgot') {
+      box.innerHTML = `<form id="auth-forgot" class="card form" novalidate>
+        <h2>${esc(t('auth.forgot_h'))}</h2>
+        <p class="muted">${esc(t('auth.forgot_p'))}</p>
+        <label>${esc(t('prof.email'))} <input name="email" type="email" required autocomplete="email" maxlength="120"></label>
+        ${btn(t('auth.send_code'))}
+        <p class="hint center"><button type="button" class="link-btn" data-auth-mode="login">← ${esc(t('auth.login_h'))}</button></p>
+      </form>`;
+      return;
+    }
+    box.innerHTML = `<form id="profile-create" class="card form" novalidate>
+      <h2>${esc(t('prof.create_h'))}</h2>
+      <label>${esc(t('prof.email'))} <input name="email" type="email" required autocomplete="email" maxlength="120"></label>
+      ${pwField('password', t('auth.pw'), 'new-password')}
+      <p class="hint pw-hint">${esc(t('auth.pw_hint', { n: PW_MIN }))}</p>
+      <div class="row2">
+        <label>${esc(t('prof.first'))} <input name="firstName" required autocomplete="given-name" maxlength="40"></label>
+        <label>${esc(t('prof.last'))} <input name="lastName" required autocomplete="family-name" maxlength="40"></label>
+      </div>
+      <div class="field-label">${esc(t('prof.photo'))} <small>${esc(t('prof.optional'))}</small></div>
+      ${photoField('')}
+      <label><span>${esc(t('prof.bio'))} <small>${esc(t('prof.optional'))}</small></span>
+        <textarea name="bio" rows="3" maxlength="300" placeholder="${esc(t('prof.bio_ph'))}"></textarea></label>
+      <label class="check-row"><input type="checkbox" name="terms" required>
+        <span>${t('auth.terms', {
+          terms: `<a href="${LEGAL}#nutzungsbedingungen" target="_blank">${esc(t('legal.terms'))}</a>`,
+          privacy: `<a href="${LEGAL}#datenschutz" target="_blank">${esc(t('legal.privacy'))}</a>`,
+        })}</span></label>
+      ${btn(t('prof.create_btn'))}
+      <p class="hint center">${esc(t('auth.have_account'))} <button type="button" class="link-btn" data-auth-mode="login">${esc(t('auth.login_h'))}</button></p>
+    </form>`;
+  }
+
+  // Wartet auf den Code: Formular für die Code-Eingabe anzeigen
+  function awaitCode(email, purpose, firstName = '') {
+    store.set('otp', { email, purpose, firstName, sentAt: Date.now() });
+    pendingAvatar = undefined;
+    toast(t('auth.sent'));
+  }
+  // Async-Aktion mit „Einen Moment …“ am Button
+  async function busy(fn) {
+    // Eingaben merken, damit sie nach dem Neuzeichnen (z. B. bei falschem Passwort) erhalten bleiben
+    const box = $('#pseg-profil'), formId = box.querySelector('form')?.id;
+    const vals = [...box.querySelectorAll('input[name], textarea[name]')].map(i => [i.name, i.type === 'checkbox' ? i.checked : i.value]);
+    const restore = () => {
+      if (box.querySelector('form')?.id !== formId) return;
+      vals.forEach(([n, v]) => { const i = box.querySelector(`[name="${n}"]`); if (i && i.type !== 'file') i.type === 'checkbox' ? (i.checked = v) : (i.value = v); });
+    };
+    authBusy = true; renderProfile(); restore();
+    try { await fn(); } catch (err) { toast(authError(err)); }
+    authBusy = false; renderProfileTab(); restore();
+    $('#pseg-profil .code-input')?.focus();
+  }
+
   function renderProfile() {
     const box = $('#pseg-profil');
     const p = Account.profile();
-    if (!p) {
-      box.innerHTML = `<form id="profile-create" class="card form" novalidate>
-        <h2>${esc(t('prof.create_h'))}</h2>
-        <p class="muted">${esc(t('prof.create_p'))}</p>
-        <label>${esc(t('prof.email'))} <input name="email" type="email" required autocomplete="email" maxlength="120"></label>
-        <div class="row2">
-          <label>${esc(t('prof.first'))} <input name="firstName" required autocomplete="given-name" maxlength="40"></label>
-          <label>${esc(t('prof.last'))} <input name="lastName" required autocomplete="family-name" maxlength="40"></label>
+    if (!p && Account.status() === 'loading') { box.innerHTML = `<div class="card center muted">${esc(t('auth.loading'))}</div>`; return; }
+    if (!p) { renderAuth(box); return; }
+    if (profileMode === 'password') { // nach „Passwort vergessen“ oder über „Passwort ändern“
+      box.innerHTML = `<form id="pw-form" class="card form" novalidate>
+        <h2>${esc(t('auth.new_pw_h'))}</h2>
+        ${pwField('password', t('auth.new_pw'), 'new-password')}
+        <p class="hint pw-hint">${esc(t('auth.pw_hint', { n: PW_MIN }))}</p>
+        <div class="btn-row">
+          <button type="button" class="secondary-btn" data-edit-cancel>${esc(t('prof.cancel'))}</button>
+          ${btn(t('prof.save'))}
         </div>
-        <div class="field-label">${esc(t('prof.photo'))} <small>${esc(t('prof.optional'))}</small></div>
-        ${photoField('')}
-        <label><span>${esc(t('prof.bio'))} <small>${esc(t('prof.optional'))}</small></span>
-          <textarea name="bio" rows="3" maxlength="300" placeholder="${esc(t('prof.bio_ph'))}"></textarea></label>
-        <button type="submit" class="primary">${esc(t('prof.create_btn'))}</button>
-        <p class="hint">${esc(t('prof.local_note'))}</p>
       </form>`;
       return;
     }
@@ -1183,7 +1404,7 @@
         <div class="field-label">${esc(t('prof.photo'))}</div>
         ${photoField(p.avatar)}
         <label>${esc(t('prof.bio'))} <textarea name="bio" rows="3" maxlength="300" placeholder="${esc(t('prof.bio_ph'))}">${esc(p.bio)}</textarea></label>
-        <p class="muted small">${esc(t('prof.email'))}: ${esc(p.email)}</p>
+        <p class="muted small">${esc(t('prof.email'))}: ${esc(p.email)} · <button type="button" class="link-btn" data-change-pw>${esc(t('auth.change_pw'))}</button></p>
         <div class="btn-row">
           <button type="button" class="secondary-btn" data-edit-cancel>${esc(t('prof.cancel'))}</button>
           <button type="submit" class="primary">${esc(t('prof.save'))}</button>
@@ -1200,7 +1421,7 @@
         <p class="stats">${esc(t('prof.stats', { p: savedIds.size, l: nLists, e: favs.size }))}</p>
         <button class="secondary-btn" data-edit-profile>${esc(t('prof.edit'))}</button>
       </div>
-      <p class="hint center">${esc(t('prof.local_note'))}</p>`;
+      <p class="hint center"><button class="link-btn" data-sign-out>${esc(t('auth.sign_out'))}</button></p>`;
   }
 
   const validEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
@@ -1211,15 +1432,49 @@
   $('#pseg-profil').addEventListener('submit', e => {
     e.preventDefault();
     const f = e.target;
+    if (authBusy) return;
+    const email = f.email?.value.trim();
+    const checkEmail = () => { if (validEmail(email)) return true; f.email.focus(); toast(t('err.email')); return false; };
+    const checkPw = () => { if (f.password.value.length >= PW_MIN) return true; f.password.focus(); toast(t('auth.err_pw_short', { n: PW_MIN })); return false; };
     if (f.id === 'profile-create') {
-      const email = f.email.value.trim(), firstName = f.firstName.value.trim(), lastName = f.lastName.value.trim();
-      if (!validEmail(email)) { f.email.focus(); return toast(t('err.email')); }
+      const firstName = f.firstName.value.trim(), lastName = f.lastName.value.trim();
+      if (!checkEmail() || !checkPw()) return;
       if (!firstName) return f.firstName.focus();
       if (!lastName) return f.lastName.focus();
-      if (saveSafely(() => Account.create({ email, firstName, lastName, avatar: pendingAvatar || '', bio: f.bio.value.trim() }))) {
-        pendingAvatar = undefined; profileMode = 'view';
-        toast(t('prof.created', { name: firstName }));
-      }
+      if (!f.terms.checked) { f.terms.focus(); return toast(t('auth.err_terms')); }
+      busy(async () => {
+        const r = await Account.signUp({ email, password: f.password.value, firstName, lastName, avatar: pendingAvatar || '', bio: f.bio.value.trim() });
+        if (r.needsCode) awaitCode(email, 'signup', firstName);
+        else { profileMode = 'view'; toast(t('prof.created', { name: firstName })); }
+      });
+    }
+    if (f.id === 'auth-login') {
+      if (!checkEmail() || !f.password.value) return;
+      busy(async () => {
+        try { await Account.signIn(email, f.password.value); profileMode = 'view'; toast(t('auth.welcome_back')); }
+        catch (err) { // E-Mail noch nicht bestätigt → neuen Bestätigungscode schicken
+          if (!/not confirmed/i.test(err?.message || '')) throw err;
+          await Account.requestCode(email, 'signup'); awaitCode(email, 'signup');
+        }
+      });
+    }
+    if (f.id === 'auth-forgot') {
+      if (!checkEmail()) return;
+      busy(async () => { await Account.requestCode(email, 'reset'); awaitCode(email, 'reset'); });
+    }
+    if (f.id === 'auth-code') {
+      const code = f.code.value.replace(/\D/g, ''), otp = otpState();
+      if (code.length < 6) { f.code.focus(); return toast(t('auth.err_code')); }
+      busy(async () => {
+        await Account.verifyCode(otp.email, code, otp.purpose);
+        store.set('otp', null);
+        if (otp.purpose === 'reset') { profileMode = 'password'; toast(t('auth.set_new_pw')); }
+        else { profileMode = 'view'; toast(t('prof.created', { name: otp.firstName || Account.profile()?.firstName || '' })); }
+      });
+    }
+    if (f.id === 'pw-form') {
+      if (!checkPw()) return;
+      busy(async () => { await Account.setPassword(f.password.value); profileMode = 'view'; toast(t('auth.pw_saved')); });
     }
     if (f.id === 'profile-edit') {
       const displayName = f.displayName.value.trim();
@@ -1240,9 +1495,28 @@
     if (e.target.closest('[data-edit-profile]')) { profileMode = 'edit'; pendingAvatar = undefined; renderProfile(); }
     if (e.target.closest('[data-edit-cancel]')) { profileMode = 'view'; pendingAvatar = undefined; renderProfile(); }
     if (e.target.closest('[data-profile-delete]') && confirm(t('prof.delete_q'))) {
-      Account.remove(); profileMode = 'view'; pendingAvatar = undefined; toast(t('prof.deleted'));
+      Account.remove().then(() => { profileMode = 'view'; pendingAvatar = undefined; toast(t('prof.deleted')); }, err => toast(authError(err)));
+    }
+    if (e.target.closest('[data-sign-out]')) Account.signOut().then(() => toast(t('auth.signed_out')));
+    const mode = e.target.closest('[data-auth-mode]');
+    if (mode) { authMode = mode.dataset.authMode; pendingAvatar = undefined; renderProfile(); }
+    if (e.target.closest('[data-auth-reset]')) { store.set('otp', null); renderProfile(); }
+    if (e.target.closest('[data-auth-resend]')) {
+      const otp = otpState(); if (!otp) return;
+      const wait = Math.ceil((otp.sentAt + 60000 - Date.now()) / 1000);
+      if (wait > 0) return toast(t('auth.wait', { s: wait }));
+      busy(async () => { await Account.requestCode(otp.email, otp.purpose); awaitCode(otp.email, otp.purpose, otp.firstName); });
+    }
+    if (e.target.closest('[data-change-pw]')) { profileMode = 'password'; renderProfile(); }
+    const tg = e.target.closest('[data-pw-toggle]');
+    if (tg) { // Passwort anzeigen / verbergen
+      const inp = tg.previousElementSibling, show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      tg.textContent = t(show ? 'auth.pw_hide' : 'auth.pw_show');
     }
   });
+  // Fehler beim Speichern im Hintergrund
+  Account.onError(() => toast(t('auth.sync_err')));
 
   /* ---------- Meine Orte: ♥ Favoriten + Listen ---------- */
   const placeCount = n => n === 1 ? t('places.count1') : t('places.count', { n });
@@ -1347,13 +1621,19 @@
     el.innerHTML = p ? (p.avatar ? `<img src="${esc(p.avatar)}" alt="">` : esc(initials(p))) : '';
   }
   Account.onChange(() => {
+    // Über den Link in der Mail angemeldet (statt Code): Code-Schritt beenden; nach „Passwort vergessen“ neues Passwort festlegen
+    const otp = otpState();
+    if (otp && Account.profile()) {
+      store.set('otp', null);
+      if (otp.purpose === 'reset') { profileMode = 'password'; showTab('profil'); }
+    }
     const before = savedIds;
     savedIds = Account.savedPlaceIds();
     favs = Account.favEvents();
     if (!savedIds.size) savedOnly = false;
-    // Herz an den Pins: nur geänderte Orte neu zeichnen (oder alles, wenn sich die Sichtbarkeit ändern kann)
+    // Gespeicherte Orte werden zu Pins (bzw. wieder zu Punkten); Herz am Pin + offenes Popup aktualisieren
     const changed = [...new Set([...before, ...savedIds])].filter(id => before.has(id) !== savedIds.has(id));
-    if (savedOnly || changed.some(id => !markerById.has(id))) renderMarkers(); else changed.forEach(refreshPlace);
+    renderMarkers(); changed.forEach(refreshPlace);
     renderChips();
     renderTabAvatar();
     if ($('#tab-profil').classList.contains('active')) renderProfileTab();

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f2">
+  <title>able. – Impressum, Datenschutz, Nutzungsbedingungen</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="stylesheet" href="https://fonts.bunny.net/css?family=open-sans:800|inter:400,600,700&display=swap">
+  <style>
+    :root { --ink: #1d1d1b; --muted: #74726b; --paper: #f7f6f2; --line: #e7e5de; --green: #1f8a4c; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 "Inter", system-ui, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 20px 20px 60px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .logo { font: 800 1.8rem "Open Sans", sans-serif; letter-spacing: -0.04em; color: var(--ink); text-decoration: none; }
+    .lang a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: .85rem; margin-left: 10px; }
+    .lang a.on { color: var(--ink); }
+    nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
+    nav.toc a { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; color: var(--ink); text-decoration: none; font-size: .85rem; font-weight: 600; }
+    section { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 6px 22px 18px; margin-top: 18px; scroll-margin-top: 16px; }
+    h1 { font-size: 1.45rem; margin: 18px 0 4px; }
+    h2 { font-size: 1.05rem; margin: 22px 0 4px; }
+    p, li { color: #33322f; }
+    a { color: var(--green); }
+    .note { background: #fff6d6; border: 1px solid #f0dc8c; border-radius: 12px; padding: 10px 14px; font-size: .88rem; }
+    .muted { color: var(--muted); font-size: .85rem; }
+    .back { display: inline-block; margin-top: 24px; font-weight: 600; }
+    [data-l] { display: none; }
+    html[lang="de"] [data-l="de"], html[lang="en"] [data-l="en"] { display: block; }
+  </style>
+  <script>
+    // Sprache wie in der App (localStorage „able.lang“), umschaltbar über ?lang=en
+    (function () {
+      var q = new URLSearchParams(location.search).get('lang');
+      var l = q; try { l = l || JSON.parse(localStorage.getItem('able.lang')); } catch (e) {}
+      document.documentElement.lang = l === 'en' ? 'en' : 'de';
+    })();
+  </script>
+</head>
+<body>
+<main>
+  <header>
+    <a class="logo" href="./">able.</a>
+    <span class="lang"><a href="?lang=de" id="l-de">DE</a><a href="?lang=en" id="l-en">EN</a></span>
+  </header>
+
+  <!-- ===================================================== DEUTSCH -->
+  <div data-l="de">
+    <nav class="toc">
+      <a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutzerklärung</a><a href="#nutzungsbedingungen">Nutzungsbedingungen</a>
+    </nav>
+    <p class="note"><b>Entwurf.</b> Diese Texte sind ein Entwurf für die Testphase und noch nicht rechtlich geprüft.</p>
+
+    <section id="impressum">
+      <h1>Impressum</h1>
+      <p>Offenlegung gemäß § 25 Mediengesetz und Informationen gemäß § 5 E-Commerce-Gesetz</p>
+      <p><b>Medieninhaber und Betreiber:</b><br>[Vor- und Nachname]<br>[Straße Hausnummer]<br>[PLZ] Wien, Österreich</p>
+      <p><b>Kontakt:</b> <a href="mailto:able.vienna@protonmail.com">able.vienna@protonmail.com</a></p>
+      <p><b>Grundlegende Richtung:</b> able. informiert über nachhaltige Orte, Initiativen und Veranstaltungen in Wien.</p>
+      <p class="muted">Kartendaten: © OpenStreetMap-Mitwirkende (ODbL), Kartendarstellung: OpenFreeMap / OpenMapTiles. Offene Daten der Stadt Wien – data.wien.gv.at (CC BY 4.0).</p>
+    </section>
+
+    <section id="datenschutz">
+      <h1>Datenschutzerklärung</h1>
+      <p class="muted">Stand: Dezember 2026</p>
+
+      <h2>1. Verantwortlich</h2>
+      <p>Verantwortlich für die Datenverarbeitung ist die im <a href="#impressum">Impressum</a> genannte Person. Kontakt: <a href="mailto:able.vienna@protonmail.com">able.vienna@protonmail.com</a>.</p>
+
+      <h2>2. Nutzung ohne Konto</h2>
+      <p>Du kannst able. ohne Konto nutzen. Es gibt kein Tracking, keine Werbung und keine Analyse-Cookies. Einstellungen wie Sprache und Kartenfilter werden nur lokal in deinem Browser gespeichert („localStorage“) und nicht an uns übertragen.</p>
+      <p>Wenn du auf „Mein Standort“ tippst, fragt dein Gerät um Erlaubnis. Dein Standort wird nur auf deinem Gerät verwendet, um die Karte dorthin zu bewegen, und nicht gespeichert oder an uns gesendet.</p>
+
+      <h2>3. Konto</h2>
+      <p>Wenn du ein Konto erstellst, speichern wir: deine E-Mail-Adresse, Vor- und Nachname, den angezeigten Namen, optional ein Profilbild und eine Biografie, den Zeitpunkt deiner Zustimmung zu den Nutzungsbedingungen sowie die Orte, Listen und Events, die du speicherst. Die Anmeldung erfolgt mit E-Mail-Adresse und Passwort; dein Passwort wird nur verschlüsselt (als Hash) gespeichert und ist auch für uns nicht lesbar. Zur Bestätigung der E-Mail-Adresse und beim Zurücksetzen des Passworts schicken wir dir einen Code per E-Mail.</p>
+      <p>Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO). Deine Daten sind nicht öffentlich sichtbar. Wir speichern sie, bis du dein Konto löschst – das geht jederzeit im Profil unter „Profil bearbeiten → Konto löschen“. Dabei werden alle Daten deines Kontos sofort gelöscht.</p>
+
+      <h2>4. Dienstleister</h2>
+      <ul>
+        <li><b>Supabase</b> (Supabase Inc., USA) – Datenbank und Anmeldung. Die Daten liegen auf Servern in Frankfurt (EU). Mit Supabase besteht ein Auftragsverarbeitungsvertrag inkl. EU-Standardvertragsklauseln.</li>
+        <li><b>GitHub Pages</b> (GitHub Inc., USA) – Bereitstellung der Website. Dabei wird deine IP-Adresse technisch verarbeitet.</li>
+        <li><b>OpenFreeMap</b> und <b>OpenStreetMap</b> – Kartendarstellung und Ortsdaten; die Adresssuche nutzt den Dienst Nominatim von OpenStreetMap. Dabei werden deine IP-Adresse und deine Suchbegriffe an diese Dienste übertragen.</li>
+        <li><b>Bunny Fonts</b> (BunnyWay d.o.o., Slowenien) – Schriftarten, ohne Cookies und ohne Speicherung der IP-Adresse.</li>
+        <li><b>jsDelivr</b> und <b>unpkg</b> – Bereitstellung von Programmbibliotheken; dabei wird deine IP-Adresse technisch verarbeitet.</li>
+      </ul>
+      <p>Rechtsgrundlage für diese technisch notwendige Bereitstellung ist unser berechtigtes Interesse an einem funktionierenden Angebot (Art. 6 Abs. 1 lit. f DSGVO).</p>
+
+      <h2>5. Deine Rechte</h2>
+      <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Schreib uns dafür an <a href="mailto:able.vienna@protonmail.com">able.vienna@protonmail.com</a>. Du kannst dich außerdem bei der Österreichischen Datenschutzbehörde beschweren (<a href="https://www.dsb.gv.at" target="_blank" rel="noopener">dsb.gv.at</a>).</p>
+
+      <h2>6. Mindestalter</h2>
+      <p>Ein eigenes Konto kannst du ab 14 Jahren erstellen.</p>
+    </section>
+
+    <section id="nutzungsbedingungen">
+      <h1>Nutzungsbedingungen</h1>
+      <p class="muted">Stand: Dezember 2026</p>
+
+      <h2>1. Worum es geht</h2>
+      <p>able. ist eine kostenlose App, die nachhaltige Orte, Initiativen und Veranstaltungen in Wien zeigt. Die App befindet sich in einer Testphase; Funktionen können sich ändern oder zeitweise nicht verfügbar sein.</p>
+
+      <h2>2. Konto</h2>
+      <p>Für ein Konto musst du mindestens 14 Jahre alt sein und wahre Angaben machen. Ein Konto ist persönlich und darf nicht weitergegeben werden. Du kannst dein Konto jederzeit im Profil löschen.</p>
+
+      <h2>3. Inhalte und Verhalten</h2>
+      <p>Profilbilder, Namen und Biografien dürfen nicht beleidigend, diskriminierend, gewaltverherrlichend, irreführend oder rechtswidrig sein und keine Rechte Dritter verletzen (z. B. Urheber- oder Persönlichkeitsrechte). Werbung und Spam sind nicht erlaubt. Die App darf nicht automatisiert ausgelesen oder missbräuchlich belastet werden.</p>
+      <p>Bei Verstößen können wir Inhalte entfernen und Konten sperren oder löschen.</p>
+
+      <h2>4. Angaben ohne Gewähr</h2>
+      <p>Die Angaben zu Orten und Veranstaltungen stammen aus offenen Quellen (OpenStreetMap, Stadt Wien), von den Veranstaltenden selbst oder wurden recherchiert. Wir bemühen uns um Richtigkeit, übernehmen aber keine Gewähr für Vollständigkeit, Aktualität oder Richtigkeit. Bitte prüfe wichtige Angaben (z. B. Öffnungszeiten) direkt beim Ort oder bei den Veranstaltenden.</p>
+
+      <h2>5. Haftung</h2>
+      <p>Wir haften nur für Schäden, die wir vorsätzlich oder grob fahrlässig verursachen, soweit gesetzlich zulässig. Für Inhalte verlinkter Websites sind deren Betreiber verantwortlich.</p>
+
+      <h2>6. Änderungen</h2>
+      <p>Wir können diese Bedingungen anpassen. Über wesentliche Änderungen informieren wir in der App. Es gilt österreichisches Recht.</p>
+    </section>
+  </div>
+
+  <!-- ===================================================== ENGLISH -->
+  <div data-l="en">
+    <nav class="toc">
+      <a href="#impressum">Imprint</a><a href="#datenschutz">Privacy policy</a><a href="#nutzungsbedingungen">Terms of use</a>
+    </nav>
+    <p class="note"><b>Draft.</b> These texts are a draft for the test phase and have not been legally reviewed yet. The German version is authoritative.</p>
+
+    <section id="impressum-en">
+      <h1>Imprint</h1>
+      <p>Disclosure pursuant to § 25 Austrian Media Act and § 5 Austrian E-Commerce Act</p>
+      <p><b>Owner and operator:</b><br>[First and last name]<br>[Street and number]<br>[Postcode] Vienna, Austria</p>
+      <p><b>Contact:</b> <a href="mailto:able.vienna@protonmail.com">able.vienna@protonmail.com</a></p>
+      <p><b>Purpose:</b> able. provides information about sustainable places, initiatives and events in Vienna.</p>
+      <p class="muted">Map data: © OpenStreetMap contributors (ODbL), map style: OpenFreeMap / OpenMapTiles. Open data of the City of Vienna – data.wien.gv.at (CC BY 4.0).</p>
+    </section>
+
+    <section id="datenschutz-en">
+      <h1>Privacy policy</h1>
+      <p class="muted">Last updated: December 2026</p>
+
+      <h2>1. Controller</h2>
+      <p>The person named in the <a href="#impressum-en">imprint</a> is responsible for data processing. Contact: <a href="mailto:able.vienna@protonmail.com">able.vienna@protonmail.com</a>.</p>
+
+      <h2>2. Using able. without an account</h2>
+      <p>You can use able. without an account. There is no tracking, no advertising and no analytics cookies. Settings such as language and map filters are only stored locally in your browser (“localStorage”) and are not sent to us.</p>
+      <p>When you tap “My location”, your device asks for permission. Your location is only used on your device to move the map and is neither stored nor sent to us.</p>
+
+      <h2>3. Account</h2>
+      <p>If you create an account, we store: your email address, first and last name, display name, optionally a profile picture and a bio, the time you accepted the terms of use, and the places, lists and events you save. You sign in with your email address and a password; your password is only stored in encrypted form (as a hash) and cannot be read, not even by us. To confirm your email address and to reset your password we send you a code by email.</p>
+      <p>The legal basis is the performance of the user agreement (Art. 6(1)(b) GDPR). Your data is not publicly visible. We keep it until you delete your account – you can do so at any time under “Edit profile → Delete account”. All data of your account is then deleted immediately.</p>
+
+      <h2>4. Service providers</h2>
+      <ul>
+        <li><b>Supabase</b> (Supabase Inc., USA) – database and sign-in. Data is stored on servers in Frankfurt (EU). A data processing agreement including EU standard contractual clauses is in place.</li>
+        <li><b>GitHub Pages</b> (GitHub Inc., USA) – hosting of the website; your IP address is processed for technical reasons.</li>
+        <li><b>OpenFreeMap</b> and <b>OpenStreetMap</b> – map display and place data; address search uses OpenStreetMap’s Nominatim service. Your IP address and search terms are sent to these services.</li>
+        <li><b>Bunny Fonts</b> (BunnyWay d.o.o., Slovenia) – fonts, without cookies and without storing IP addresses.</li>
+        <li><b>jsDelivr</b> and <b>unpkg</b> – delivery of software libraries; your IP address is processed for technical reasons.</li>
+      </ul>
+      <p>The legal basis for this technically necessary processing is our legitimate interest in a working service (Art. 6(1)(f) GDPR).</p>
+
+      <h2>5. Your rights</h2>
+      <p>You have the right to access, rectification, erasure, restriction of processing, data portability and objection. Write to <a href="mailto:able.vienna@protonmail.com">able.vienna@protonmail.com</a>. You can also lodge a complaint with the Austrian Data Protection Authority (<a href="https://www.dsb.gv.at" target="_blank" rel="noopener">dsb.gv.at</a>).</p>
+
+      <h2>6. Minimum age</h2>
+      <p>You can create your own account from the age of 14.</p>
+    </section>
+
+    <section id="nutzungsbedingungen-en">
+      <h1>Terms of use</h1>
+      <p class="muted">Last updated: December 2026</p>
+
+      <h2>1. What able. is</h2>
+      <p>able. is a free app showing sustainable places, initiatives and events in Vienna. The app is in a test phase; features may change or be temporarily unavailable.</p>
+
+      <h2>2. Account</h2>
+      <p>You must be at least 14 years old and provide truthful information. An account is personal and may not be passed on. You can delete your account at any time in your profile.</p>
+
+      <h2>3. Content and conduct</h2>
+      <p>Profile pictures, names and bios must not be offensive, discriminatory, glorify violence, be misleading or unlawful, or infringe the rights of others (e.g. copyright or personality rights). Advertising and spam are not allowed. The app must not be scraped automatically or overloaded abusively.</p>
+      <p>In case of violations we may remove content and suspend or delete accounts.</p>
+
+      <h2>4. No guarantee</h2>
+      <p>Information about places and events comes from open sources (OpenStreetMap, City of Vienna), from organisers themselves or from research. We strive for accuracy but cannot guarantee completeness, timeliness or correctness. Please check important details (e.g. opening hours) directly with the place or organiser.</p>
+
+      <h2>5. Liability</h2>
+      <p>To the extent permitted by law, we are only liable for damage caused intentionally or through gross negligence. Operators of linked websites are responsible for their content.</p>
+
+      <h2>6. Changes</h2>
+      <p>We may update these terms and will inform you in the app about significant changes. Austrian law applies.</p>
+    </section>
+  </div>
+
+  <a class="back" href="./">← <span data-l="de" style="display:inline">zurück zu able.</span></a>
+</main>
+<script>
+  // Sprachlinks markieren; englische Anker (#datenschutz) auf die englischen Abschnitte umlenken
+  var en = document.documentElement.lang === 'en';
+  document.getElementById(en ? 'l-en' : 'l-de').className = 'on';
+  document.querySelector('.back span').textContent = en ? 'back to able.' : 'zurück zu able.';
+  ['l-de', 'l-en'].forEach(function (id) { var a = document.getElementById(id); a.href += location.hash; });
+  if (en && location.hash && document.getElementById(location.hash.slice(1) + '-en')) {
+    document.getElementById(location.hash.slice(1) + '-en').scrollIntoView();
+  }
+  document.querySelectorAll('[data-l="en"] nav.toc a').forEach(function (a) { a.href = a.getAttribute('href') + '-en'; });
+</script>
+</body>
+</html>

@@ -11,8 +11,7 @@
   --lime: #d4f06a;
   --radius: 20px;
   --tabbar-h: 76px;
-  --topbar-h: 84px;
-  --vine-h: 28px;
+  --topbar-h: 58px;
   --shadow: 0 6px 24px rgba(29, 29, 27, 0.08);
   font-family: "Inter", "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -28,15 +27,21 @@ input, select, textarea { font: inherit; color: var(--ink); }
 /* ---------- Topbar ---------- */
 .topbar {
   position: fixed; inset: 0 0 auto 0; height: var(--topbar-h); z-index: 1000;
-  display: flex; align-items: center; justify-content: space-between; padding: 0 18px var(--vine-h);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 18px; gap: 10px;
   background: var(--paper);
 }
-/* Handgezeichnete Ranke als unterer Rand der Kopfleiste */
-.topbar::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: var(--vine-h);
-  background: url("../icons/ranke.png") left bottom / clamp(360px, 100%, 620px) 100% no-repeat;
+/* Handgezeichnete Ranke rechts neben dem Logo: immer in Originalproportionen
+   (nie gestreckt). Ist am Handy zu wenig Platz, wird sie rechts weich ausgeblendet. */
+.vine {
+  --vine-h: 32px;
+  flex: 0 1 calc(var(--vine-h) * 7.13); align-self: center; height: var(--vine-h); min-width: 0; margin-top: 4px;
+  background: url("../icons/ranke.png") left center / auto 100% no-repeat;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+          mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
   pointer-events: none;
 }
+@media (min-width: 700px) { .vine { --vine-h: 36px; } }
+.topbar .logo, .topbar .today-label { flex: none; }
 .logo {
   margin: 0; font-family: "Open Sans", "Inter", sans-serif; font-weight: 800;
   font-size: 1.75rem; letter-spacing: -0.03em; line-height: 1;

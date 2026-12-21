@@ -11,7 +11,8 @@
   --lime: #d4f06a;
   --radius: 20px;
   --tabbar-h: 76px;
-  --topbar-h: 58px;
+  --topbar-h: 84px;
+  --vine-h: 28px;
   --shadow: 0 6px 24px rgba(29, 29, 27, 0.08);
   font-family: "Inter", "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -27,8 +28,14 @@ input, select, textarea { font: inherit; color: var(--ink); }
 /* ---------- Topbar ---------- */
 .topbar {
   position: fixed; inset: 0 0 auto 0; height: var(--topbar-h); z-index: 1000;
-  display: flex; align-items: center; justify-content: space-between; padding: 0 18px;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 18px var(--vine-h);
   background: var(--paper);
+}
+/* Handgezeichnete Ranke als unterer Rand der Kopfleiste */
+.topbar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: var(--vine-h);
+  background: url("../icons/ranke.png") left bottom / clamp(360px, 100%, 620px) 100% no-repeat;
+  pointer-events: none;
 }
 .logo {
   margin: 0; font-family: "Open Sans", "Inter", sans-serif; font-weight: 800;

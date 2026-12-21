@@ -5,7 +5,7 @@
 const CACHE = 'able-v1';
 const CORE = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
-  'js/i18n.js', 'js/categories.js', 'js/osm.js', 'js/config.js', 'js/account.js', 'js/content.js', 'js/app.js', 'rechtliches.html',
+  'js/i18n.js', 'js/categories.js', 'js/osm.js', 'js/data.js', 'js/config.js', 'js/account.js', 'js/content.js', 'js/app.js', 'rechtliches.html',
   'data/orte.js', 'data/vereine.js', 'data/restaurants.js', 'data/stadt-wien.js',
   'data/events.js', 'data/events.json', 'data/en-places.js', 'data/en-tags.js',
   'data/osm-snapshot.js', 'icons/icon-192.png'

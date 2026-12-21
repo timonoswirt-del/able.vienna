@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>able. Admin</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link rel="stylesheet" href="https://fonts.bunny.net/css?family=open-sans:800|inter:400,500,600,700&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <header class="ad-head">
+    <a class="ad-logo" href="./">able.</a>
+    <span class="ad-badge">Admin</span>
+    <nav class="ad-tabs" id="ad-tabs" hidden>
+      <button type="button" data-view="places" class="active">Orte</button>
+      <button type="button" data-view="events">Events</button>
+    </nav>
+    <span class="ad-spacer"></span>
+    <span class="ad-user" id="ad-user"></span>
+    <a class="ad-link" href="./">Zur App</a>
+  </header>
+
+  <main>
+    <div id="ad-gate" class="ad-gate">Lade …</div>
+
+    <section id="ad-app" hidden>
+      <div class="ad-toolbar">
+        <input type="search" id="ad-q" placeholder="Suchen (Name, Adresse, Beschreibung …)" autocomplete="off">
+        <select id="ad-cat" aria-label="Kategorie"></select>
+        <select id="ad-src" aria-label="Quelle / Status"></select>
+        <select id="ad-when" aria-label="Zeitraum" hidden>
+          <option value="upcoming">Kommende & laufende</option>
+          <option value="past">Vergangene</option>
+          <option value="all">Alle</option>
+        </select>
+        <span class="ad-count" id="ad-count"></span>
+        <span class="ad-spacer"></span>
+        <button type="button" class="ad-btn" id="ad-csv">CSV für Excel</button>
+        <button type="button" class="ad-btn primary" id="ad-new">+ Neu</button>
+      </div>
+      <div class="ad-table-wrap">
+        <table class="ad-table" id="ad-table"><thead></thead><tbody></tbody></table>
+      </div>
+      <div class="ad-more-row"><button type="button" class="ad-btn" id="ad-more" hidden>Mehr anzeigen</button></div>
+    </section>
+  </main>
+
+  <dialog id="ad-dialog" class="ad-dialog">
+    <form id="ad-form" novalidate></form>
+  </dialog>
+  <div id="ad-toast" class="ad-toast" hidden></div>
+
+  <script src="js/categories.js"></script>
+  <script src="data/orte.js"></script>
+  <script src="data/vereine.js"></script>
+  <script src="data/restaurants.js"></script>
+  <script src="data/stadt-wien.js"></script>
+  <script src="data/en-places.js" onerror="void 0"></script>
+  <script src="data/osm-snapshot.js" onerror="void 0"></script>
+  <script src="js/osm.js"></script>
+  <script src="js/data.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" onerror="void 0"></script>
+  <script src="js/config.js"></script>
+  <script src="js/account.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

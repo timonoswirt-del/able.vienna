@@ -39,8 +39,34 @@
     return { over, fresh };
   };
 
+  // Spalten, die man bearbeiten kann (supabase/inhalte.sql)
+  const COLS = {
+    places: ['name', 'category', 'sub', 'lat', 'lon', 'address', 'description', 'description_en', 'opening_hours', 'hours', 'website', 'email', 'phone'],
+    events: ['title', 'title_en', 'type', 'type_en', 'category', 'tags', 'starts_at', 'ends_at', 'all_day', 'place', 'address', 'lat', 'lon',
+      'description', 'description_en', 'price', 'price_en', 'registration_url', 'contact_name', 'contact_email', 'contact_phone', 'website', 'place_id'],
+  };
+  const client = () => { const sb = window.Account?.client?.(); if (!sb) throw new Error('offline'); return sb; };
+
   window.Content = {
     rows: () => rows,
+    COLS,
+    placeFromRow,
+    eventFromRow,
+
+    // ---- Schreiben (nur Admin; die Datenbank prüft das selbst) ----
+    // Speichert eine Zeile (mit id = aktualisieren/anlegen, ohne id = neu). Gibt die gespeicherte Zeile zurück.
+    async save(table, row) {
+      const q = client().from(table);
+      const { data, error } = await (row.id ? q.upsert(row, { onConflict: 'id' }) : q.insert(row)).select().single();
+      if (error) throw error;
+      await this.load();
+      return data;
+    },
+    async remove(table, id) {
+      const { error } = await client().from(table).delete().eq('id', id);
+      if (error) throw error;
+      await this.load();
+    },
 
     // Neue Orte aus der Datenbank (im Format der App)
     newPlaces() {

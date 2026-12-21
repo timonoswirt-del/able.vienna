@@ -452,6 +452,7 @@ main { position: fixed; top: var(--topbar-h); bottom: 0; left: 0; right: 0; }
 /* Beim Tippen am Handy: Tab-Leiste ausblenden (sonst schwebt sie über der Tastatur) */
 body.typing .tabbar { display: none; }
 .form > .primary { width: 100%; }
+.admin-link { display: block; text-align: center; text-decoration: none; margin-top: 10px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-width: 360px) { .row2 { grid-template-columns: 1fr; } }
 .field-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }

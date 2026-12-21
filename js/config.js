@@ -4,4 +4,7 @@
 window.ABLE_CONFIG = {
   supabaseUrl: 'https://rxabroyxnjmjcmlqbdaw.supabase.co',
   supabaseKey: 'sb_publishable_j9F_dddilK-mwoX3kGieQw_dyZBaHkB',
+  // Steht in den Mails ein Code ({{ .Token }})? Erst mit eigenem Mail-Dienst (SMTP) möglich –
+  // bis dahin nur Link in der Mail → false. Nach dem Einrichten der Vorlagen auf true stellen.
+  emailCodes: false,
 };

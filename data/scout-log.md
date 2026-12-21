@@ -1,5 +1,23 @@
 # Event-Scout Log
 
+## 2026-12-20
+
+- Neu: 34 · Aktualisiert: 0 · Entfernt: 0 (nichts länger als 7 Tage vorbei, keine Absagen gefunden)
+- Zeitraum: 20.12.2026 – 18.02.2027 · Gesamt jetzt 175 Events · Prüfskript: OK, 0 Warnungen
+- Nach Typ: Flohmarkt 12 (u. a. NBZ 7 ×2, NBZ 8 ×4 + After-Work mit Reparaturcafé, NBZ 15 ×2, NBZ 3 18.2., All you can wear Frau Klotz ×2), Workshop 6 (Drink & Draw Kleidung bemalen ×4, Kleidung reparieren Februar, Obstbaumschnitt City Farm), Nachbarschaftstreffen 7, Vereinstreffen 4 (Favoritner Fotofreunde), Diskussion 3, Vortrag 1 (Green Jobs), Demo 1 (Lobau/EuGH-Urteil 21.1.)
+- Genutzte Quellen: flohmarkt.at, repairteam-wien.at (alle Termine bis 18.2. schon drin), nachbarschaftszentren.at, reparaturnetzwerk.at, kulturhaus-brotfabrik.at, gbstern.at/termine/monat/202701–202702, la21.wien (Sitemap + 14 Terminseiten), wien.gv.at/veranstaltungen (Websuche), vorlesungen.wien.gv.at, umweltberatung-Kalender, cityfarm.wien, zeit.diebin.at, frauenhetz.jetzt, attac.at, wuk.at, brunnenpassage.at, depot.or.at, werkimpuls.at, wienerwaesch.info, criticalmass.in
+- Neue funktionierende Quellen:
+  - Environment and Climate Research Hub Uni Wien `https://ech.univie.ac.at/events` (Vortragsreihen, Diskussionen)
+  - AMS Wien Events `https://www.ams.at/regionen/wien/events/2027/green-jobs` (Green-Jobs-Infoabende)
+  - Frau Klotz / Krawallkinder (Upcycling-Kollektiv, Rechte Wienzeile 103) – Termine über wien.gv.at-Detailseiten
+  - getestet, nichts Passendes: volkskundemuseum.at/termine
+- Probleme:
+  - kosmostheater.at ohne Inhalt; aai-wien.at leitet zur Erzdiözese um; klimabuendnis.at/termine 404; foodsharing.at nur Titel; radlobby.at/wien/termine leer; verein-mut.eu nur Dezember; brotfabrik Februar noch 404; mehrere wien.gv.at-Detailseiten 404; Craftistas-Kalender weiter nicht lesbar
+  - Websuchen „Klimademo Wien Jänner 2027“ und „Frauen*streik Wien 2027“: keine Termine
+  - Ohne Kartenpunkt: Lobau-Demo (nur „1010 Wien“, Orte folgen), zwei LA21-Treffen Josefstadt im „Café der Provinz“ (Seite nennt nur Lokal und 1080)
+  - Offen: Frag die Baupolizei – wien.gv.at nennt 11.2. Attemsgasse (nicht in GB*-Februarübersicht), GB* detail/5040 nennt 14.1. Attemsgasse; beide belassen, da kein direkter Widerspruch pro Termin. Salon Servus Favoriten 20.1./3.2. auf detail/3202 bestätigt.
+  - Nicht aufgenommen: Bildungstauschkreis 15.1. (URL nennt 1.1. – wie gestern), Heilsarmee-Flohmarkt 6.2. (früher widersprüchliche Uhrzeiten), NBZ-8-Flohmarkt 23.12. (Zeiten widersprüchlich), Grätzllabor-Projekte-Treff, Wool around, Chorprobe, Musiksession (Widersprüche), LA21 Baumgarten/Währing/Schreibwerkstatt, Bikekitchen (kein Ort), SambaSisters (Serienlimit), Kleidertausch MUT und Critical Mass Jän./Feb. (nur aus Regel abgeleitet), Faschingscafé 19.2. (außerhalb Zeitraum), Werksalon-Kurse, Hoodie-Kurs, Depot-/WUK-/Brunnenpassage-Termine ohne Themenbezug, kommerzielle und private Flohmärkte, KPÖ/SPÖ-Termine, VHS-Termine
+
 ## 2026-12-19
 
 - Neu: 25 · Aktualisiert: 2 (Frauenhetz 12.1. und 15.1.: `price: "gratis"` laut Veranstaltungsübersicht) · Entfernt: 0 (nichts länger als 7 Tage vorbei, keine Absagen gefunden)

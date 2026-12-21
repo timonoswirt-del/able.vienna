@@ -45,6 +45,15 @@
     }
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
 
+  // Am Handy: solange getippt wird, die Tab-Leiste ausblenden (sie würde sonst über der Tastatur schweben)
+  const isTextField = el => el?.matches?.('textarea, input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button])');
+  if (matchMedia('(pointer: coarse)').matches) {
+    document.addEventListener('focusin', e => { if (isTextField(e.target)) document.body.classList.add('typing'); });
+    document.addEventListener('focusout', () => setTimeout(() => {
+      if (!isTextField(document.activeElement)) document.body.classList.remove('typing');
+    }, 50));
+  }
+
   // Hinweis unten; optional mit Button (action = { label, fn })
   function toast(msg, action) {
     const el = $('#toast');
@@ -1302,6 +1311,18 @@
 
   function renderAuth(box) {
     const otp = otpState();
+    if (otp && !window.ABLE_CONFIG?.emailCodes) { // Mail enthält nur einen Link (noch kein eigener Mail-Dienst)
+      box.innerHTML = `<div class="card form">
+        <h2>${esc(t(otp.purpose === 'reset' ? 'auth.forgot_h' : 'auth.code_h'))}</h2>
+        <p class="muted">${esc(t(otp.purpose === 'reset' ? 'auth.link_p_reset' : 'auth.link_p', { email: otp.email }))}</p>
+        <p class="hint">${esc(t('auth.link_hint'))}</p>
+        <div class="btn-row center small">
+          <button type="button" class="link-btn" data-auth-resend>${esc(t('auth.resend_mail'))}</button>
+          <button type="button" class="link-btn" data-auth-reset>${esc(t('auth.other_email'))}</button>
+        </div>
+      </div>`;
+      return;
+    }
     if (otp) { // Code aus der E-Mail eingeben
       box.innerHTML = `<form id="auth-code" class="card form" novalidate>
         <h2>${esc(t(otp.purpose === 'reset' ? 'auth.forgot_h' : 'auth.code_h'))}</h2>

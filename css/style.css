@@ -41,6 +41,14 @@ input, select, textarea { font: inherit; color: var(--ink); }
   pointer-events: none;
 }
 @media (min-width: 700px) { .vine { --vine-h: 36px; } }
+/* Test: am Handy statt der Ranke das „to CHANGE“-Schild, immer ganz sichtbar und unverzerrt */
+@media (max-width: 699px) {
+  .vine {
+    flex: 0 1 160px; height: 32px; margin-top: 0;
+    background-image: url("../icons/to-change.png"); background-size: contain;
+    -webkit-mask-image: none; mask-image: none;
+  }
+}
 .topbar .logo, .topbar .today-label { flex: none; }
 .logo {
   margin: 0; font-family: "Open Sans", "Inter", sans-serif; font-weight: 800;

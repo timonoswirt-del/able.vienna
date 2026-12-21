@@ -8,7 +8,7 @@ const CORE = [
   'js/i18n.js', 'js/categories.js', 'js/osm.js', 'js/data.js', 'js/config.js', 'js/account.js', 'js/content.js', 'js/app.js', 'rechtliches.html',
   'data/orte.js', 'data/vereine.js', 'data/restaurants.js', 'data/stadt-wien.js',
   'data/events.js', 'data/events.json', 'data/en-places.js', 'data/en-tags.js',
-  'data/osm-snapshot.js', 'icons/icon-192.png', 'icons/ranke.png'
+  'data/osm-snapshot.js', 'icons/icon-192.png', 'icons/ranke.png', 'icons/to-change.png'
 ];
 
 self.addEventListener('install', e => {

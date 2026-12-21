@@ -143,16 +143,22 @@
     higher.forEach(h => { const k = h.category + '/' + (h.sub || ''); (byKind[k] = byKind[k] || []).push(h); });
     return lower.filter(o => !(byKind[o.category + '/' + (o.sub || '')] || []).some(h => isDupOf(o, h)));
   }
+  // Neue Orte aus der Datenbank zählen wie selbst geprüfte; Änderungen/Ausblendungen aus der Datenbank zuletzt
+  let lastOsm = [];
   function withCurated(osm) {
-    const cur = window.CURATED_PLACES || [];
+    lastOsm = osm;
+    const cur = [...Content.newPlaces(), ...(window.CURATED_PLACES || [])];
     const official = dedupe(window.OFFICIAL_PLACES || [], cur);
-    return [...cur, ...official, ...dedupe(osm, [...cur, ...official])];
+    return Content.applyPlaceOverrides([...cur, ...official, ...dedupe(osm, [...cur, ...official])]);
   }
   let places = withCurated([]);
   const placeById = id => places.find(p => p.id === id);
   // Startet mit den Demo-Events; sobald data/events.json echte Events enthält, werden nur diese gezeigt.
+  // Dazu kommen Events/Änderungen aus der Datenbank (js/content.js).
   const sortEvents = list => list.slice().sort((a, b) => a.start.localeCompare(b.start));
-  let events = sortEvents(window.EVENTS || []);
+  let baseEvents = window.EVENTS || [];
+  const buildEvents = () => sortEvents(Content.applyEvents(baseEvents, normalizeEvent));
+  let events = buildEvents();
 
   // Prüft und vereinheitlicht ein Event aus data/events.json; ungültige werden verworfen
   function normalizeEvent(e) {
@@ -179,7 +185,8 @@
       const json = await res.json();
       const list = (json.events || []).map(normalizeEvent).filter(Boolean);
       if (!list.length) return false;
-      events = sortEvents(list);
+      baseEvents = list;
+      events = buildEvents();
       return true;
     } catch (err) { console.warn('events.json', err); return false; }
   }
@@ -1683,5 +1690,21 @@
       showTab('kalender');      // ersetzt den Eintrag durch #kalender …
       openDetail(startTab.slice(6)); // … und legt die Detailansicht darüber, damit "Zurück" im Kalender landet
     }
+  });
+
+  // Neue/geänderte Orte und Events aus der Datenbank nachladen (gemerkter Stand ist schon eingerechnet)
+  async function refreshContent() {
+    if (!(await Content.load())) return;
+    places = withCurated(lastOsm);
+    events = buildEvents();
+    computeTags();
+    renderFilterList(); renderMarkers();
+    if ($('#tab-kalender').classList.contains('active')) renderCalendar();
+  }
+  refreshContent();
+  // beim Zurückkehren in die App (z. B. Handy aus dem Hintergrund) höchstens alle 5 Min. neu holen
+  let contentAt = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - contentAt > 5 * 60 * 1000) { contentAt = Date.now(); refreshContent(); }
   });
 })();

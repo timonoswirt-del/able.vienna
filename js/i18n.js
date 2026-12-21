@@ -331,7 +331,8 @@
     placeField(p, field) {
       const v = p[field] || '';
       if (!en || !v) return v;
-      const ov = window.EN_PLACES?.[p.id]?.[field];
+      // eigene Übersetzung aus der Datenbank; geänderte Felder nicht mit alter Übersetzung überdecken
+      const ov = p[field + '_en'] || (!p.dbEdited?.includes(field) && window.EN_PLACES?.[p.id]?.[field]);
       if (ov) return ov;
       if (PHRASE[v]) return PHRASE[v];
       if (field === 'opening_hours') {

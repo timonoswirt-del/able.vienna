@@ -52,6 +52,7 @@ window.Account = (function () {
     firstName: row?.first_name || '', lastName: row?.last_name || '',
     displayName: row?.display_name || (user.email || '').split('@')[0],
     bio: row?.bio || '', avatar: row?.avatar || '',
+    role: row?.role || 'user', // 'user' | 'org' | 'admin' – nur in Supabase änderbar
   });
 
   // Alle Daten des angemeldeten Kontos vom Server holen
@@ -135,6 +136,8 @@ window.Account = (function () {
     onChange: fn => listeners.add(fn),
     onError: fn => errorListeners.add(fn),
     enabled: () => !!sb,
+    client: () => sb,                   // für Inhalte (js/content.js) – derselbe Login
+    isAdmin: () => data?.profile?.role === 'admin',
     status: () => status,               // 'loading' | 'in' | 'out'
     profile: () => data?.profile || null,
 

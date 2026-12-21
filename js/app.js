@@ -428,33 +428,100 @@
   const placeIcon = p => SUB_BY_ID[p.sub] ? subIcon(SUB_BY_ID[p.sub]) : (CAT_BY_ID[p.category] || CAT_BY_ID.sonstiges).icon;
   const HEART = `<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${HEART_PATH}"/></svg>`;
 
+  // Route in Google Maps (öffnet am Handy die Maps-App, falls installiert)
+  const routeUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat}%2C${p.lon}`;
+
   function placePopup(p) {
     const c = CAT_BY_ID[p.category];
     const s = SUB_BY_ID[p.sub];
-    const route = `https://www.openstreetmap.org/directions?to=${p.lat}%2C${p.lon}`;
+    const route = routeUrl(p);
     const hours = TX.placeField(p, 'opening_hours');
     const desc = TX.placeField(p, 'description');
     const fav = Account.isFavPlace(p.id);
+    // Kurzfassung – alles Weitere auf der Detailseite (Name oder „Mehr Details“ antippen)
     return `<div class="popup">
-      <h3>${esc(TX.placeName(p))}</h3>
+      <button class="popup-title" data-open-place="${esc(p.id)}">${esc(TX.placeName(p))} <span aria-hidden="true">›</span></button>
       <div class="cat">${s ? `${subIcon(s)} ${esc(catName(s))}` : `${c.icon} ${esc(catName(c))}`}</div>
-      ${p.address ? `<p>📍 ${esc(p.address)}</p>` : ''}
-      ${p.access24 && !p.opening_hours ? `<p>🕑 ${esc(t('pop.247'))}</p>` : ''}
-      ${p.tools?.length ? `<p>🧰 ${esc(p.tools.map(TX.phrase).join(', '))}</p>` : ''}
-      ${hours ? `<p>🕑 ${esc(p.opening_hours === '24/7' ? t('pop.247h') : hours)}</p>` : ''}
-      ${desc ? `<p>${esc(desc)}</p>` : ''}
+      ${p.address ? `<p class="popup-line">📍 ${esc(p.address)}</p>` : ''}
+      ${p.access24 && !p.opening_hours ? `<p class="popup-line">🕑 ${esc(t('pop.247'))}</p>` : ''}
+      ${hours ? `<p class="popup-line">🕑 ${esc(p.opening_hours === '24/7' ? t('pop.247h') : hours)}</p>` : ''}
+      ${desc ? `<p class="popup-desc">${esc(desc)}</p>` : ''}
       <div class="save-row">
         <button class="save-btn ${fav ? 'on' : ''}" data-save-place="${esc(p.id)}" aria-pressed="${fav}">${HEART}<span>${esc(t(fav ? 'pop.saved' : 'pop.save'))}</span></button>
         <button class="save-btn" data-list-place="${esc(p.id)}">＋ <span>${esc(t('pop.list'))}</span></button>
       </div>
       <div class="actions">
+        <button data-open-place="${esc(p.id)}">${esc(t('pop.more'))}</button>
         ${p.website ? `<a href="${esc(p.website)}" target="_blank" rel="noopener">${esc(t('pop.website'))}</a>` : ''}
         <a href="${route}" target="_blank" rel="noopener">${esc(t('pop.route'))}</a>
-        <button data-share-place="${esc(p.id)}">${esc(t('pop.share'))}</button>
-        ${p.osmId ? `<a href="https://www.openstreetmap.org/${p.osmType}/${p.osmId}" target="_blank" rel="noopener">${esc(t('pop.osm'))}</a>` : ''}
-      </div>
-      ${p.attribution ? `<p class="popup-src">${esc(t('pop.source'))}: ${esc(p.attribution)}</p>` : ''}</div>`;
+      </div></div>`;
   }
+
+  /* ---------- Ort-Detailansicht ---------- */
+  let placeDetailId = null;
+  // „Mo-Fr 09:00-18:00; Sa 10:00-14:00“ → eine Zeile pro Abschnitt, schöner gesetzt
+  const hourLines = s => s.split(/\s*;\s*/).filter(Boolean)
+    .map(x => x.replace(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g, '$1–$2').replace(/\b([A-Z][a-z])-([A-Z][a-z])\b/g, '$1–$2').replace(/,(?=\S)/g, ', '));
+  function sharePlace(p) {
+    // Link führt direkt auf die Detailseite des Ortes in able.
+    share(TX.placeName(p), t('share.place', { cat: catName(CAT_BY_ID[p.category]), addr: p.address }), location.origin + location.pathname + '#ort-' + encodeURIComponent(p.id));
+  }
+  function renderPlaceFav() {
+    const on = placeDetailId && Account.isFavPlace(placeDetailId);
+    const b = $('#pd-fav');
+    b.innerHTML = HEART; b.classList.toggle('on', !!on);
+    b.setAttribute('aria-pressed', String(!!on));
+    b.setAttribute('aria-label', t(on ? 'fav.remove' : 'fav.add'));
+  }
+  function openPlace(id, fromHistory) {
+    const p = placeById(id); if (!p) return;
+    placeDetailId = id;
+    map.closePopup();
+    const c = CAT_BY_ID[p.category] || CAT_BY_ID.sonstiges, s = SUB_BY_ID[p.sub];
+    const hours = TX.placeField(p, 'opening_hours');
+    const desc = TX.placeField(p, 'description');
+    const route = routeUrl(p);
+    const src = p.osmId ? t('pd.src_osm', { link: `<a href="https://www.openstreetmap.org/${p.osmType}/${p.osmId}" target="_blank" rel="noopener">OpenStreetMap</a>` })
+      : p.attribution ? `${esc(t('pop.source'))}: ${esc(p.attribution)}`
+      : p.source ? t('det.source', { link: `<a href="${esc(p.source)}" target="_blank" rel="noopener">${esc(new URL(p.source).hostname.replace(/^www\./, ''))}</a>` }) : '';
+    $('#pd-body').innerHTML = `
+      <div class="detail-cat">${s ? `${subIcon(s)}&nbsp;${esc(catName(s))}` : `${c.icon}&nbsp;${esc(catName(c))}`}</div>
+      <h1 id="pd-title">${esc(TX.placeName(p))}</h1>
+      ${p.address ? `<h3 class="detail-line"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(TX.placeName(p) + ', ' + p.address)}" target="_blank" rel="noopener">📍 ${esc(p.address)}</a></h3>` : ''}
+      ${hours || p.access24 ? `<section class="pd-hours"><h2>🕑 ${esc(t('pd.hours'))}</h2>
+        ${hours && p.opening_hours !== '24/7' ? `<ul>${hourLines(hours).map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : `<p>${esc(t('pop.247h'))}</p>`}</section>` : ''}
+      ${p.tools?.length ? `<p class="pd-tools">🧰 ${esc(p.tools.map(TX.phrase).join(', '))}</p>` : ''}
+      <div class="detail-desc">${esc(desc || t('pd.nodesc'))}</div>
+      ${p.website ? `<a class="primary register-btn" href="${esc(p.website)}" target="_blank" rel="noopener">${esc(t('pd.website'))}</a>` : ''}
+      <div class="btn-row pd-btns">
+        <a class="secondary-btn" href="${route}" target="_blank" rel="noopener">${esc(t('pop.route'))}</a>
+        <button class="secondary-btn" data-list-place="${esc(p.id)}">＋ ${esc(t('pop.list'))}</button>
+      </div>
+      <button class="secondary-btn" data-pd-map>${esc(t('det.showmap'))}</button>
+      <section class="detail-contact"><h2>${esc(t('det.contact'))}</h2>
+        ${[
+          p.website ? `<p>🌐 <a href="${esc(p.website)}" target="_blank" rel="noopener">${esc(p.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></p>` : '',
+          p.email ? `<p>✉️ <a href="mailto:${esc(p.email)}">${esc(p.email)}</a></p>` : '',
+          p.phone ? `<p>📞 <a href="tel:${esc(p.phone.replace(/\s/g, ''))}">${esc(p.phone)}</a></p>` : '',
+        ].join('') || `<p class="hint">${esc(t('det.nocontact'))}</p>`}
+      </section>
+      <p class="detail-source">${src}</p>`;
+    renderPlaceFav();
+    const d = $('#place-detail');
+    d.hidden = false; d.scrollTop = 0;
+    if (!fromHistory) history.pushState({ place: id }, '', '#ort-' + encodeURIComponent(id));
+    $('#pd-back').focus();
+  }
+  function closePlace() { $('#place-detail').hidden = true; placeDetailId = null; }
+  $('#pd-back').addEventListener('click', () => {
+    if (history.state?.place) history.back(); else { closePlace(); history.replaceState(null, '', '#karte'); }
+  });
+  $('#pd-share').addEventListener('click', () => { const p = placeById(placeDetailId); if (p) sharePlace(p); });
+  $('#pd-fav').addEventListener('click', () => { const p = placeById(placeDetailId); if (p) toggleFavPlace(p); });
+  $('#pd-body').addEventListener('click', e => {
+    if (!e.target.closest('[data-pd-map]')) return;
+    const p = placeById(placeDetailId); closePlace(); history.replaceState(null, '', '#karte'); focusOnMap(p);
+  });
 
   function eventPopup(ev) {
     const c = CAT_BY_ID[ev.category];
@@ -542,6 +609,7 @@
 
   // Nach ♥/Liste: Herz am Pin und ein offenes Popup aktualisieren
   function refreshPlace(id) {
+    if (placeDetailId === id) renderPlaceFav();
     const m = pinById.get(id), p = placeById(id);
     if (!m || !p) return;
     m.savedState = savedIds.has(id);
@@ -574,7 +642,9 @@
   // Popup-Buttons (Event-Delegation)
   document.addEventListener('click', e => {
     const sp = e.target.closest('[data-share-place]');
-    if (sp) { const p = placeById(sp.dataset.sharePlace); if (p) share(TX.placeName(p), t('share.place', { cat: catName(CAT_BY_ID[p.category]), addr: p.address }), `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=18/${p.lat}/${p.lon}`); }
+    if (sp) { const p = placeById(sp.dataset.sharePlace); if (p) sharePlace(p); }
+    const op = e.target.closest('[data-open-place]');
+    if (op) openPlace(op.dataset.openPlace);
     const se = e.target.closest('[data-share-event]');
     if (se) shareEvent(events.find(x => x.id === se.dataset.shareEvent));
     const sv = e.target.closest('[data-save-place]');
@@ -817,6 +887,7 @@
     if (e.key === 'Enter' && e.target.matches?.('[data-open-event]')) openDetail(e.target.dataset.openEvent);
     if (e.key === 'Escape' && !$('#list-sheet').hidden) closeSheet();
     else if (e.key === 'Escape' && !$('#event-detail').hidden) history.back();
+    else if (e.key === 'Escape' && !$('#place-detail').hidden) $('#pd-back').click();
   });
 
   /* ---------- Ansicht: Kalender | Favoriten ---------- */
@@ -908,6 +979,7 @@
   });
   window.addEventListener('popstate', ev => {
     if (ev.state?.detail) openDetail(ev.state.detail, true); else closeDetail();
+    if (ev.state?.place) openPlace(ev.state.place, true); else closePlace();
   });
   $('#detail-fav').addEventListener('click', () => toggleFav(detailId));
   $('#detail-share').addEventListener('click', () => shareEvent(eventById(detailId)));
@@ -1644,6 +1716,14 @@
   renderMarkers();
   renderTabAvatar();
   let startTab = location.hash.slice(1);
+  // Link auf einen Ort (#ort-…): Karte zeigen, Detailseite darüber öffnen, sobald der Ort geladen ist
+  if (startTab.startsWith('ort-')) {
+    const pid = decodeURIComponent(startTab.slice(4));
+    startTab = 'karte';
+    let tries = 0;
+    const tryOpen = () => { if (placeById(pid)) { history.replaceState(null, '', '#karte'); openPlace(pid); } else if (++tries < 40) setTimeout(tryOpen, 500); };
+    setTimeout(tryOpen, 0);
+  }
   if (startTab === 'teilen') startTab = 'profil'; // alter Reiter
   if (['karte', 'kalender', 'profil'].includes(startTab)) showTab(startTab);
   if (store.get('langJustSet', false)) { store.set('langJustSet', false); showTab('profil'); openPseg('sprache'); } // nach Sprachwechsel

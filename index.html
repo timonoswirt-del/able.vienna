@@ -220,6 +220,22 @@
     </div>
   </article>
 
+  <!-- ============ Ort-Detailansicht ============ -->
+  <article id="place-detail" class="detail" hidden aria-modal="true" role="dialog" aria-labelledby="pd-title">
+    <div class="detail-bar">
+      <button id="pd-back" class="round-btn" data-i18n-aria="det.back">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <span class="detail-bar-actions">
+        <button id="pd-share" class="round-btn" data-i18n-aria="det.share">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+        </button>
+        <button id="pd-fav" class="round-btn heart-btn" data-i18n-aria="fav.add" aria-pressed="false"></button>
+      </span>
+    </div>
+    <div class="detail-body" id="pd-body"></div>
+  </article>
+
   <!-- ============ Ort speichern: ♥ / Listen ============ -->
   <div id="list-sheet" class="sheet-backdrop" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">

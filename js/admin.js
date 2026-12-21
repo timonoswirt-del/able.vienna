@@ -30,8 +30,19 @@
     if (/row-level security|permission denied|42501/i.test(m)) return 'Keine Berechtigung – ist dein Konto in Supabase als Admin eingetragen?';
     if (/schema cache|does not exist|PGRST205/i.test(m)) return 'Tabelle fehlt – bitte supabase/inhalte.sql in Supabase ausführen.';
     if (/offline|Failed to fetch|NetworkError/i.test(m)) return 'Keine Verbindung zu Supabase.';
+    const ck = m.match(/check constraint "(?:places|events)_(\w+?)_check"/);
+    if (ck) return `„${LABELS[ck[1]] || ck[1]}“ ist zu lang oder ungültig${MAXLEN[ck[1]] ? ` (max. ${MAXLEN[ck[1]]} Zeichen)` : ''}.`;
     return 'Fehler: ' + m;
   };
+
+  // Höchstlängen wie in supabase/inhalte.sql (Eingabefelder lassen nicht mehr zu)
+  const MAXLEN = { name: 120, title: 200, title_en: 200, type: 60, address: 200, place: 200, description: 4000, description_en: 4000,
+    opening_hours: 300, website: 300, registration_url: 500, email: 200, contact_email: 200, phone: 40, contact_phone: 40,
+    contact_name: 120, price: 100, price_en: 100 };
+  const LABELS = { name: 'Name', title: 'Titel', title_en: 'Titel Englisch', type: 'Art', address: 'Adresse', place: 'Ort', description: 'Beschreibung',
+    description_en: 'Beschreibung Englisch', opening_hours: 'Öffnungszeiten', website: 'Website', registration_url: 'Anmelde-Link',
+    email: 'E-Mail', contact_email: 'E-Mail', phone: 'Telefon', contact_phone: 'Telefon', contact_name: 'Veranstalter', price: 'Preis',
+    lat: 'Position', lon: 'Position', tags: 'Stichwörter', new_complete: 'Pflichtfelder', end_after_start: 'Ende' };
 
   /* ---------- Werte vereinheitlichen (Grunddaten und Datenbank → gleiche Felder) ---------- */
   const COLS = { places: Content.COLS.places.filter(c => c !== 'hours'), events: Content.COLS.events };
@@ -206,10 +217,10 @@
   const dlg = $('#ad-dialog'), form = $('#ad-form');
   let edit = null, map = null, marker = null;
 
-  const field = (name, label, { type = 'text', full = false, hint = '', attrs = '' } = {}) => `
+  const field = (name, label, { type = 'text', full = false, hint = '', attrs = '' } = {}) => (attrs += MAXLEN[name] ? ` maxlength="${MAXLEN[name]}"` : '', `
     <label class="ad-field ${full ? 'full' : ''}" data-f="${name}">${esc(label)}${hint ? ` <small>${esc(hint)}</small>` : ''}
       ${type === 'textarea' ? `<textarea name="${name}" ${attrs}></textarea>` : `<input type="${type}" name="${name}" ${attrs}>`}
-    </label>`;
+    </label>`);
   const catSelect = () => `<label class="ad-field" data-f="category">Kategorie *
       <select name="category">${CATS.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>`;
   const addrBlock = () => `

@@ -199,7 +199,13 @@ main { position: fixed; top: var(--topbar-h); bottom: 0; left: 0; right: 0; }
   font-size: 0.78rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 0;
   background: var(--paper); color: var(--ink); text-decoration: none;
 }
-.popup .actions a:first-child { background: var(--ink); color: #fff; }
+.popup .actions > :first-child { background: var(--ink); color: #fff; }
+/* Ort-Popup: Kurzfassung, Name führt zur Detailseite */
+.popup-title { display: block; border: 0; background: none; padding: 0; margin: 0 0 4px; text-align: left; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); cursor: pointer; }
+.popup-title span { color: var(--green); font-weight: 800; }
+.popup-title:hover { text-decoration: underline; text-decoration-color: var(--lime); text-decoration-thickness: 3px; }
+.popup .popup-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.popup .popup-desc { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .demo-tag { font-size: 0.62rem; font-weight: 700; background: var(--lime); color: var(--ink); border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: middle; letter-spacing: .03em; }
 
 /* ---------- Kalender ---------- */
@@ -394,6 +400,15 @@ main { position: fixed; top: var(--topbar-h); bottom: 0; left: 0; right: 0; }
 .detail-contact p { margin: 6px 0; }
 .detail-contact a { color: var(--green); font-weight: 600; text-decoration: none; }
 .contact-name { font-weight: 700; }
+/* Ort-Detailansicht */
+.pd-hours { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; margin: 16px 0; }
+.pd-hours h2 { font-size: 0.95rem; font-weight: 700; margin: 0 0 6px; }
+.pd-hours ul { list-style: none; margin: 0; padding: 0; }
+.pd-hours li, .pd-hours p { margin: 3px 0; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.pd-tools { margin: 0 0 14px; color: var(--ink-soft); }
+#place-detail .detail-desc { margin-top: 16px; }
+.pd-btns { margin-bottom: 10px; }
+a.secondary-btn { text-align: center; text-decoration: none; color: var(--ink); }
 .detail-source { font-size: 0.75rem; color: var(--muted); margin-top: 28px; line-height: 1.5; }
 .detail-source:empty { display: none; }
 .detail-source a { color: var(--muted); }

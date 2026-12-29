@@ -197,6 +197,13 @@ main { position: fixed; top: var(--topbar-h); bottom: 0; left: 0; right: 0; }
 .pin span { font-size: 14px; line-height: 1; }
 .pin.event { border-radius: 10px; background: var(--ink) !important; border-color: var(--lime); }
 .pin-mark span { color: #fff; font-family: "Inter", sans-serif; font-weight: 800; font-size: 13px; letter-spacing: -0.03em; }
+/* Handgezeichnete Kategorie-Symbole (weißes Kästchen mit Skizzen-Rahmen) */
+.pin.pin-img { width: 34px; height: 34px; border: 0; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.28)); }
+.pin.pin-img img { width: 100%; height: 100%; display: block; }
+.ci { width: 1.45em; height: 1.45em; vertical-align: -0.38em; flex: none; }
+.chip .ci { width: 24px; height: 24px; margin-left: -6px; }
+.si-icon:has(.ci) { background: none !important; border: 0; border-radius: 0; }
+.si-icon .ci { width: 34px; height: 34px; }
 .vmark {
   display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 6px;
   color: #fff; font-size: 0.72rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; vertical-align: -3px;

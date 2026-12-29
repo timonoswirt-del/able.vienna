@@ -241,7 +241,7 @@
         const subChips = on && c.subs
           ? c.subs.map(s => `<button class="chip sub ${activeSubs.has(s.id) && subsOf(c.id).some(x => !activeSubs.has(x.id)) ? 'on' : ''}" data-subchip="${s.id}">${subIcon(s)} ${esc(catName(s))}</button>`).join('')
           : '';
-        return `<button class="chip ${on ? 'on' : ''}" data-chip="${c.id}">${c.icon} ${esc(catName(c))}</button>${subChips}`;
+        return `<button class="chip ${on ? 'on' : ''}" data-chip="${c.id}">${catIcon(c)} ${esc(catName(c))}</button>${subChips}`;
       }).join('');
     // Hat die gewählte Kategorie Unterkategorien, die Pill-Leiste dorthin scrollen, damit man sie sieht
     const withSubs = $('#chips .chip.sub');
@@ -417,6 +417,12 @@
         html: `<div class="pin pin-mark${hl}" style="background:${s.markColor}"><span>${s.mark}</span>${heart}</div>`,
       });
     }
+    if (!isEvent && c.img) { // handgezeichnetes Symbol als Pin (auch für Unterkategorien)
+      return L.divIcon({
+        className: '', iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -17],
+        html: `<div class="pin pin-img${hl}"><img src="${c.img}" alt="">${heart}</div>`,
+      });
+    }
     const icon = isEvent ? '📅' : (s?.icon || c.icon);
     return L.divIcon({
       className: '', iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -16],
@@ -425,7 +431,9 @@
   }
   // Symbol einer Unterkategorie für Listen/Chips/Popups
   const subIcon = s => s.mark ? `<b class="vmark" style="background:${s.markColor}">${s.mark}</b>` : s.icon;
-  const placeIcon = p => SUB_BY_ID[p.sub] ? subIcon(SUB_BY_ID[p.sub]) : (CAT_BY_ID[p.category] || CAT_BY_ID.sonstiges).icon;
+  // Symbol einer Hauptkategorie: Zeichnung, falls vorhanden, sonst Emoji
+  const catIcon = c => c.img ? `<img class="ci" src="${c.img}" alt="">` : c.icon;
+  const placeIcon = p => SUB_BY_ID[p.sub] ? subIcon(SUB_BY_ID[p.sub]) : catIcon(CAT_BY_ID[p.category] || CAT_BY_ID.sonstiges);
   const HEART = `<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${HEART_PATH}"/></svg>`;
 
   // Route in Google Maps (öffnet am Handy die Maps-App, falls installiert)
@@ -441,7 +449,7 @@
     // Kurzfassung – alles Weitere auf der Detailseite (Name oder „Mehr Details“ antippen)
     return `<div class="popup">
       <button class="popup-title" data-open-place="${esc(p.id)}">${esc(TX.placeName(p))} <span aria-hidden="true">›</span></button>
-      <div class="cat">${s ? `${subIcon(s)} ${esc(catName(s))}` : `${c.icon} ${esc(catName(c))}`}</div>
+      <div class="cat">${s ? `${subIcon(s)} ${esc(catName(s))}` : `${catIcon(c)} ${esc(catName(c))}`}</div>
       ${p.address ? `<p class="popup-line">📍 ${esc(p.address)}</p>` : ''}
       ${p.access24 && !p.opening_hours ? `<p class="popup-line">🕑 ${esc(t('pop.247'))}</p>` : ''}
       ${hours ? `<p class="popup-line">🕑 ${esc(p.opening_hours === '24/7' ? t('pop.247h') : hours)}</p>` : ''}
@@ -485,7 +493,7 @@
       : p.attribution ? `${esc(t('pop.source'))}: ${esc(p.attribution)}`
       : p.source ? t('det.source', { link: `<a href="${esc(p.source)}" target="_blank" rel="noopener">${esc(new URL(p.source).hostname.replace(/^www\./, ''))}</a>` }) : '';
     $('#pd-body').innerHTML = `
-      <div class="detail-cat">${s ? `${subIcon(s)}&nbsp;${esc(catName(s))}` : `${c.icon}&nbsp;${esc(catName(c))}`}</div>
+      <div class="detail-cat">${s ? `${subIcon(s)}&nbsp;${esc(catName(s))}` : `${catIcon(c)}&nbsp;${esc(catName(c))}`}</div>
       <h1 id="pd-title">${esc(TX.placeName(p))}</h1>
       ${p.address ? `<h3 class="detail-line"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(TX.placeName(p) + ', ' + p.address)}" target="_blank" rel="noopener">📍 ${esc(p.address)}</a></h3>` : ''}
       ${hours || p.access24 ? `<section class="pd-hours"><h2>🕑 ${esc(t('pd.hours'))}</h2>
@@ -529,7 +537,7 @@
     const desc = evT(ev, 'description');
     return `<div class="popup">
       <h3>${esc(evT(ev, 'title'))}${ev.demo ? '<span class="demo-tag">Demo</span>' : ''}</h3>
-      <div class="cat">${c.icon} ${esc(catName(c))} · ${esc(t('pop.event'))}</div>
+      <div class="cat">${catIcon(c)} ${esc(catName(c))} · ${esc(t('pop.event'))}</div>
       <p>📅 ${fmtShort.format(d)}, ${timeOf(ev.start)}–${timeOf(ev.end)}</p>
       <p>📍 ${esc(ev.address || ev.place)}</p>
       ${desc ? `<p>${esc(desc)}</p>` : ''}
@@ -850,7 +858,7 @@
       const c = CAT_BY_ID[e.category];
       return `<li class="event-item ongoing" data-open-event="${esc(e.id)}" tabindex="0" role="button" aria-label="${esc(evT(e, 'title'))} – ${esc(t('cal.details'))}">
         <div class="body">
-          <div class="title">${c.icon} ${esc(evT(e, 'title'))}</div>
+          <div class="title">${catIcon(c)} ${esc(evT(e, 'title'))}</div>
           <div class="meta">${[evT(e, 'type'), t('cal.until', { d: fmtDate(e.end) }), e.place].filter(Boolean).map(esc).join(' · ')}</div>
         </div>
         ${heartBtn(e.id)}
@@ -867,7 +875,7 @@
       return `<li class="event-item ${past ? 'past' : ''}" data-open-event="${esc(e.id)}" tabindex="0" role="button" aria-label="${esc(evT(e, 'title'))} – ${esc(t('cal.details'))}">
         <span class="time">${withDate ? `<small>${fmtDayMonth(e.start)}</small>` : ''}${e.allDay ? `<small>${t('cal.allday')}</small>` : timeOf(e.start)}</span>
         <div class="body">
-          <div class="title">${c.icon} ${esc(evT(e, 'title'))}${e.demo ? '<span class="demo-tag">Demo</span>' : ''}</div>
+          <div class="title">${catIcon(c)} ${esc(evT(e, 'title'))}${e.demo ? '<span class="demo-tag">Demo</span>' : ''}</div>
           <div class="meta">${[evT(e, 'type'), e.noEnd || e.allDay ? '' : t('cal.until', { d: timeOf(e.end) }), e.place].filter(Boolean).map(esc).join(' · ')}</div>
           ${e.tags?.length ? `<div class="mini-tags">${e.tags.slice(0, 3).map(x => `<span class="${activeTags.has(x) ? 'hit' : ''}">#${esc(TX.tag(x))}</span>`).join('')}</div>` : ''}
         </div>
@@ -939,7 +947,7 @@
     detailId = id;
     const c = CAT_BY_ID[e.category];
     const price = evT(e, 'price');
-    $('#detail-cat').innerHTML = `${c.icon} ${esc(evT(e, 'type') || catName(c))}${price ? ' · ' + esc(price) : ''}${e.demo ? '<span class="demo-tag">Demo</span>' : ''}`;
+    $('#detail-cat').innerHTML = `${catIcon(c)} ${esc(evT(e, 'type') || catName(c))}${price ? ' · ' + esc(price) : ''}${e.demo ? '<span class="demo-tag">Demo</span>' : ''}`;
     const src = $('#detail-source');
     src.innerHTML = e.source?.url
       ? t('det.source', { link: `<a href="${esc(e.source.url)}" target="_blank" rel="noopener">${esc(e.source.name || new URL(e.source.url).hostname)}</a>` })

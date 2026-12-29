@@ -9,7 +9,8 @@ const CORE = [
   'data/orte.js', 'data/vereine.js', 'data/restaurants.js', 'data/stadt-wien.js',
   'data/events.js', 'data/events.json', 'data/en-places.js', 'data/en-tags.js',
   'data/osm-snapshot.js', 'icons/icon-192.png', 'icons/ranke.png', 'icons/to-change.png',
-  ...['einkaufen', 'restaurants', 'fahrrad', 'secondhand', 'haushalt', 'upcycling', 'reparaturen', 'vereine', 'sonstiges'].map(id => `icons/cat/${id}.png`)
+  ...['einkaufen', 'restaurants', 'fahrrad', 'secondhand', 'haushalt', 'upcycling', 'reparaturen', 'vereine', 'sonstiges'].map(id => `icons/cat/${id}.png`),
+  'icons/cat/trinkbrunnen.svg', 'icons/cat/wlan.svg'
 ];
 
 self.addEventListener('install', e => {

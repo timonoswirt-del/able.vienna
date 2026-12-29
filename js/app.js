@@ -235,7 +235,7 @@
     $('#chips').innerHTML =
       `<button class="chip all ${all ? 'on' : ''}" data-chip="all">${esc(t('chip.all'))}</button>` +
       (savedIds.size ? `<button class="chip saved ${savedOnly ? 'on' : ''}" data-chip="saved">♥ ${esc(t('chip.saved'))} <small>${savedIds.size}</small></button>` : '') +
-      `<button class="chip ${showEvents ? 'on' : ''}" data-chip="events">📅 ${esc(t('chip.events'))}</button>` +
+      `<button class="chip ${showEvents ? 'on' : ''}" data-chip="events">${eventIcon()} ${esc(t('chip.events'))}</button>` +
       CATEGORIES.map(c => {
         const on = !savedOnly && (c.optIn || !isAllBase()) && activeCats.has(c.id);
         const subChips = on && c.subs
@@ -411,28 +411,25 @@
     const c = CAT_BY_ID[cat] || CAT_BY_ID.sonstiges;
     const s = SUB_BY_ID[sub];
     const heart = saved ? `<i class="pin-heart">${HEART_SOLID}</i>` : '';
-    if (!isEvent && s?.mark) { // Text-Pin, z. B. grünes „V“ für vegan
-      return L.divIcon({
-        className: '', iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -16],
-        html: `<div class="pin pin-mark${hl}" style="background:${s.markColor}"><span>${s.mark}</span>${heart}</div>`,
-      });
-    }
-    if (!isEvent && c.img) { // handgezeichnetes Symbol als Pin (auch für Unterkategorien)
-      return L.divIcon({
-        className: '', iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -17],
-        html: `<div class="pin pin-img${hl}"><img src="${c.img}" alt="">${heart}</div>`,
-      });
-    }
-    const icon = isEvent ? '📅' : (s?.icon || c.icon);
+    // Pins: weißer Kreis mit dünnem schwarzem Rand. Ausnahmen mit gefülltem Hintergrund (--c):
+    // „V“/„V+“ (vegan/vegetarisch) und Events (dunkles, abgerundetes Quadrat)
+    let cls = '', color = 'var(--ink)', inner;
+    if (isEvent) { cls = ' event'; inner = '<span>📅</span>'; }
+    else if (s?.mark) { cls = ' pin-mark'; color = s.markColor; inner = `<span>${s.mark}</span>`; }
+    else if (c.img) { inner = `<img src="${c.img}" alt="">`; } // handgezeichnetes Symbol (auch für Unterkategorien)
+    else { inner = `<span>${s?.icon || c.icon}</span>`; }
     return L.divIcon({
       className: '', iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -16],
-      html: `<div class="pin${isEvent ? ' event' : ''}${hl}" style="background:${c.color}"><span>${icon}</span>${heart}</div>`,
+      html: `<div class="pin${cls}${hl}" style="--c:${color}">${inner}${heart}</div>`,
     });
   }
   // Symbol einer Unterkategorie für Listen/Chips/Popups
-  const subIcon = s => s.mark ? `<b class="vmark" style="background:${s.markColor}">${s.mark}</b>` : s.icon;
+  // Symbole im Text: weißer Kreis mit dünnem schwarzem Rand; „V“/„V+“ und Events gefüllt
+  const ringIcon = inner => `<span class="ci">${inner}</span>`;
+  const subIcon = s => s.mark ? `<b class="vmark" style="--c:${s.markColor}">${s.mark}</b>` : ringIcon(`<i>${s.icon}</i>`);
   // Symbol einer Hauptkategorie: Zeichnung, falls vorhanden, sonst Emoji
-  const catIcon = c => c.img ? `<img class="ci" src="${c.img}" alt="">` : c.icon;
+  const catIcon = c => ringIcon(c.img ? `<img src="${c.img}" alt="">` : `<i>${c.icon}</i>`);
+  const eventIcon = () => '<span class="ci ci-event"><i>📅</i></span>';
   const placeIcon = p => SUB_BY_ID[p.sub] ? subIcon(SUB_BY_ID[p.sub]) : catIcon(CAT_BY_ID[p.category] || CAT_BY_ID.sonstiges);
   const HEART = `<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${HEART_PATH}"/></svg>`;
 
@@ -1600,7 +1597,7 @@
   function savedItem(p, listId) {
     const c = CAT_BY_ID[p.category] || CAT_BY_ID.sonstiges;
     return `<li class="saved-item">
-      <span class="si-icon" style="background:${c.color}">${placeIcon(p)}</span>
+      <span class="si-icon">${placeIcon(p)}</span>
       <button class="si-body" data-show-place="${esc(p.id)}" title="${esc(t('places.show'))}">
         <b>${esc(TX.placeName(p))}</b><small>${esc(p.address || catName(c))}</small>
       </button>

@@ -29,8 +29,8 @@ window.CATEGORIES = [
   { id: 'vereine',       name: 'Vereine & Initiativen',     name_en: 'Associations & initiatives', color: '#e8505b', icon: '🫶', img: 'icons/cat/vereine.png' },
   { id: 'sonstiges',     name: 'Sonstiges',                 name_en: 'Other',                      color: '#9e9e9e', icon: '✨', img: 'icons/cat/sonstiges.png' },
   // Extras: sehr viele Punkte → standardmäßig aus, nur wenn man sie extra auswählt
-  { id: 'trinkbrunnen',  name: 'Trinkbrunnen',              name_en: 'Drinking fountains',         color: '#0288d1', icon: '🚰', optIn: true },
-  { id: 'wlan',          name: 'Öffentliches WLAN',         name_en: 'Public Wi-Fi',               color: '#6d4c41', icon: '📶', optIn: true },
+  { id: 'trinkbrunnen',  name: 'Trinkbrunnen',              name_en: 'Drinking fountains',         color: '#0288d1', icon: '🚰', img: 'icons/cat/trinkbrunnen.svg', optIn: true },
+  { id: 'wlan',          name: 'Öffentliches WLAN',         name_en: 'Public Wi-Fi',               color: '#6d4c41', icon: '📶', img: 'icons/cat/wlan.svg', optIn: true },
 ];
 window.CAT_BY_ID = Object.fromEntries(window.CATEGORIES.map(c => [c.id, c]));
 // Unterkategorien: id → { …sub, parent }

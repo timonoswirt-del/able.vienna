@@ -189,25 +189,37 @@ main { position: fixed; top: var(--topbar-h); bottom: 0; left: 0; right: 0; }
 /* Marker */
 .pin {
   width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
-  border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  /* Weißer Kreis mit dünnem schwarzem Rand */
+  background: #fff; border: 2px solid var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.25);
   /* Größe wächst mit dem Zoom (--pin-scale setzt app.js am Kartencontainer) */
   transform: scale(var(--pin-scale, 1)); transition: transform .2s ease-out;
 }
 .pin.pin-hl { transform: scale(max(var(--pin-scale, 1), 0.9)); } /* ♥, Listen, Events heute: immer gut sichtbar */
 .pin span { font-size: 14px; line-height: 1; }
-.pin.event { border-radius: 10px; background: var(--ink) !important; border-color: var(--lime); }
-.pin-mark span { color: #fff; font-family: "Inter", sans-serif; font-weight: 800; font-size: 13px; letter-spacing: -0.03em; }
-/* Handgezeichnete Kategorie-Symbole (weißes Kästchen mit Skizzen-Rahmen) */
-.pin.pin-img { width: 34px; height: 34px; border: 0; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.28)); }
-.pin.pin-img img { width: 100%; height: 100%; display: block; }
-.ci { width: 1.45em; height: 1.45em; vertical-align: -0.38em; flex: none; }
-.chip .ci { width: 24px; height: 24px; margin-left: -6px; }
-.si-icon:has(.ci) { background: none !important; border: 0; border-radius: 0; }
-.si-icon .ci { width: 34px; height: 34px; }
-.vmark {
-  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 6px;
-  color: #fff; font-size: 0.72rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; vertical-align: -3px;
+/* Ausnahmen mit gefülltem Hintergrund: „V“/„V+“ (Farbe in --c) und Events (dunkel) */
+.pin.pin-mark { background: var(--c); border: 2.5px solid #fff; }
+.pin.event { border-radius: 10px; background: var(--ink); border: 2.5px solid #fff; }
+/* „V“/„V+“ exakt mittig: ohne Laufweite (die schob den Buchstaben nach links), Zeilenhöhe 1 */
+.pin-mark span { color: #fff; font-family: "Inter", sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 0; line-height: 1; display: block; text-align: center; text-box: trim-both cap alphabetic; }
+/* Handgezeichnete Symbole (img) bzw. Emoji (i) im Kreis */
+.pin img, .ci img { position: absolute; left: 13%; top: 13%; width: 74%; height: 74%; display: block; }
+.ci {
+  position: relative; display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%;
+  background: #fff; border: 1.5px solid var(--ink); box-sizing: border-box; vertical-align: -0.4em; flex: none;
 }
+.ci i { font-style: normal; font-size: 0.72em; line-height: 1; }
+.ci.ci-event { background: var(--ink); border-color: var(--ink); border-radius: 30%; }
+.chip.on .ci { border-color: #fff; }
+.chip .ci { width: 24px; height: 24px; margin-left: -6px; font-size: 16px; }
+.si-icon { width: 34px; height: 34px; display: grid; place-items: center; font-size: 22px; }
+.si-icon .ci { width: 34px; height: 34px; border-width: 2px; }
+.vmark {
+  display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; padding: 0 3px; border-radius: 999px;
+  background: var(--c); color: #fff; box-sizing: border-box;
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0; line-height: 1; vertical-align: -0.4em;
+}
+.chip .vmark { height: 24px; min-width: 24px; margin-left: -6px; }
+.si-icon .vmark { width: 34px; height: 34px; font-size: 0.85rem; }
 .filter-list .filter-sep { grid-column: 1 / -1; padding: 10px 2px 0; font-size: 0.75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .filter-list .filter-sep small { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .popup .popup-src { margin: 8px 0 0; font-size: 0.72rem; color: var(--muted); }
@@ -518,8 +530,6 @@ body.typing .tabbar { display: none; }
 
 .saved-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .saved-item { display: grid; grid-template-columns: 34px minmax(0, 1fr) 32px; gap: 10px; align-items: center; padding: 6px; border-radius: 14px; background: var(--paper); }
-.si-icon { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; border: 2px solid #fff; }
-.si-icon .vmark { margin: 0; }
 .si-body { border: 0; background: none; text-align: left; padding: 0; display: grid; min-width: 0; }
 .si-body b { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .si-body small { color: var(--muted); font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
